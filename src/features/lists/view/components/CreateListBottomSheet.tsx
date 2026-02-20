@@ -1,18 +1,21 @@
 import { BottomSheet } from "@/src/core/ui/BottomSheet";
+import { ContextMenu } from "@/src/core/ui/ContextMenu";
 import {
-  AddCircleGreenIcon,
-  AddCircleIcon,
-  PaperclipIcon,
+    AddCircleGreenIcon,
+    AddCircleIcon,
+    PaperclipIcon,
 } from "@/src/core/ui/icons";
+import * as Haptics from "expo-haptics";
 import React, { useState } from "react";
 import {
-  FlatList,
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
+    FlatList,
+    StyleSheet,
+    Text,
+    TextInput,
+    TouchableOpacity,
+    View,
 } from "react-native";
+import { SwipeableDeleteRow } from "./SwipeableDeleteRow";
 
 interface CategoryItem {
   id: string;
@@ -29,13 +32,15 @@ interface Category {
 interface CreateListBottomSheetProps {
   visible: boolean;
   onClose: () => void;
-  onCreateList: (listName: string, categories: Category[]) => void;
+  onCreateList: (listName: string, categories: Category[]) => Promise<boolean>;
+  createError?: string | null;
 }
 
 export function CreateListBottomSheet({
   visible,
   onClose,
   onCreateList,
+  createError,
 }: CreateListBottomSheetProps) {
   const [listName, setListName] = useState("");
   const [categories, setCategories] = useState<Category[]>([]);
@@ -44,6 +49,7 @@ export function CreateListBottomSheet({
   >({});
   const [newCategoryName, setNewCategoryName] = useState("");
   const [isAddingCategory, setIsAddingCategory] = useState(false);
+  const [isCreating, setIsCreating] = useState(false);
 
   const handleAddCategory = () => {
     if (!newCategoryName.trim()) {
@@ -108,14 +114,54 @@ export function CreateListBottomSheet({
     });
   };
 
-  const handleCreateList = () => {
-    if (!listName.trim()) {
-      // TODO: Mostrar erro de validação
-      return;
-    }
+  const handleRemoveCategory = (categoryId: string) => {
+    setCategories((prev) => prev.filter((c) => c.id !== categoryId));
+    setItemInputs((prev) => {
+      const next = { ...prev };
+      delete next[categoryId];
+      return next;
+    });
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+  };
 
-    onCreateList(listName.trim(), categories);
-    handleClose();
+  const handleRemoveItem = (categoryId: string, itemId: string) => {
+    setCategories((prev) =>
+      prev.map((cat) =>
+        cat.id === categoryId
+          ? { ...cat, items: cat.items.filter((i) => i.id !== itemId) }
+          : cat,
+      ),
+    );
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+  };
+
+  const handleCreateList = async () => {
+    if (!listName.trim()) return;
+    const categoriesToSubmit = categories.map((category) => {
+      const pendingInput = itemInputs[category.id];
+      if (!pendingInput?.name?.trim()) {
+        return category;
+      }
+
+      const pendingItem: CategoryItem = {
+        id: `item-${Date.now()}-${category.id}`,
+        name: pendingInput.name.trim(),
+        quantity: pendingInput.quantity.trim() || "1",
+      };
+
+      return {
+        ...category,
+        items: [...category.items, pendingItem],
+      };
+    });
+
+    setIsCreating(true);
+    try {
+      const ok = await onCreateList(listName.trim(), categoriesToSubmit);
+      if (ok) handleClose();
+    } finally {
+      setIsCreating(false);
+    }
   };
 
   const handleClose = () => {
@@ -131,17 +177,29 @@ export function CreateListBottomSheet({
     <View style={styles.categorySection}>
       <View style={styles.categoryHeader}>
         <Text style={styles.categoryName}>{category.name}</Text>
-        <TouchableOpacity>
-          <Text style={styles.moreDots}>⋯</Text>
-        </TouchableOpacity>
+        <ContextMenu
+          trigger={<Text style={styles.moreDots}>⋯</Text>}
+          options={[
+            {
+              label: "Remover categoria",
+              tooltip: "Remove esta categoria e seus itens da lista.",
+              onPress: () => handleRemoveCategory(category.id),
+            },
+          ]}
+        />
       </View>
 
       {category.items.map((item) => (
-        <View key={item.id} style={styles.itemRow}>
-          <PaperclipIcon width={12} height={24} color="#E5E7EB" />
-          <Text style={styles.itemName}>{item.name}</Text>
-          <Text style={styles.itemQuantity}>{item.quantity}</Text>
-        </View>
+        <SwipeableDeleteRow
+          key={item.id}
+          onDelete={() => handleRemoveItem(category.id, item.id)}
+        >
+          <View style={styles.itemRow}>
+            <PaperclipIcon width={12} height={24} color="#E5E7EB" />
+            <Text style={styles.itemName}>{item.name}</Text>
+            <Text style={styles.itemQuantity}>{item.quantity}</Text>
+          </View>
+        </SwipeableDeleteRow>
       ))}
 
       <View style={styles.addItemContainer}>
@@ -228,12 +286,14 @@ export function CreateListBottomSheet({
         <TouchableOpacity
           style={[
             styles.createButton,
-            !listName.trim() && styles.createButtonDisabled,
+            (!listName.trim() || isCreating) && styles.createButtonDisabled,
           ]}
           onPress={handleCreateList}
-          disabled={!listName.trim()}
+          disabled={!listName.trim() || isCreating}
         >
-          <Text style={styles.createButtonText}>Create List</Text>
+          <Text style={styles.createButtonText}>
+            {isCreating ? "Criando…" : "Create List"}
+          </Text>
         </TouchableOpacity>
       </View>
     </>
@@ -241,44 +301,53 @@ export function CreateListBottomSheet({
 
   return (
     <BottomSheet visible={visible} onClose={handleClose}>
-      {/* Header */}
-      <View style={styles.header}>
-        <Text style={styles.headerTitle}>New Shopping List</Text>
-        <TouchableOpacity onPress={handleClose} style={styles.closeButton}>
-          <Text style={styles.closeButtonText}>✕</Text>
-        </TouchableOpacity>
-      </View>
+      <View style={styles.sheetContent}>
+        {/* Header */}
+        <View style={styles.header}>
+          <Text style={styles.headerTitle}>New Shopping List</Text>
+          <TouchableOpacity onPress={handleClose} style={styles.closeButton}>
+            <Text style={styles.closeButtonText}>✕</Text>
+          </TouchableOpacity>
+        </View>
 
-      {/* List Name - Outside FlatList to avoid re-render issues */}
-      <View style={styles.section}>
-        <Text style={styles.sectionLabel}>LIST NAME</Text>
-        <TextInput
-          style={styles.listNameInput}
-          value={listName}
-          onChangeText={setListName}
-          placeholder="Mid-Week Restock"
-          placeholderTextColor="#9CA3AF"
+        {/* List Name - Outside FlatList to avoid re-render issues */}
+        <View style={styles.section}>
+          <Text style={styles.sectionLabel}>LIST NAME</Text>
+          <TextInput
+            style={styles.listNameInput}
+            value={listName}
+            onChangeText={setListName}
+            placeholder="Mid-Week Restock"
+            placeholderTextColor="#9CA3AF"
+          />
+          {createError ? (
+            <Text style={styles.createError}>{createError}</Text>
+          ) : null}
+        </View>
+
+        <FlatList
+          data={categories}
+          renderItem={renderCategory}
+          keyExtractor={(item) => item.id}
+          ListFooterComponent={renderFooter}
+          contentContainerStyle={styles.listContent}
+          showsVerticalScrollIndicator={true}
+          keyboardShouldPersistTaps="handled"
+          nestedScrollEnabled={true}
+          style={{ height: 700 }}
+          bounces={true}
+          scrollEnabled={true}
         />
       </View>
-
-      <FlatList
-        data={categories}
-        renderItem={renderCategory}
-        keyExtractor={(item) => item.id}
-        ListFooterComponent={renderFooter}
-        contentContainerStyle={styles.listContent}
-        showsVerticalScrollIndicator={true}
-        keyboardShouldPersistTaps="handled"
-        nestedScrollEnabled={true}
-        style={{ height: 700 }}
-        bounces={true}
-        scrollEnabled={true}
-      />
     </BottomSheet>
   );
 }
 
 const styles = StyleSheet.create({
+  sheetContent: {
+    flex: 1,
+    minHeight: 0,
+  },
   header: {
     flexDirection: "row",
     justifyContent: "space-between",
@@ -340,6 +409,12 @@ const styles = StyleSheet.create({
     lineHeight: 32,
     color: "#1F2937",
     paddingVertical: 8,
+  },
+  createError: {
+    fontFamily: "Liberation Sans",
+    fontSize: 14,
+    color: "#DC2626",
+    marginTop: 8,
   },
   categorySection: {
     marginBottom: 24,

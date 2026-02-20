@@ -3,18 +3,62 @@ import {
     DefaultTheme,
     ThemeProvider,
 } from "@react-navigation/native";
-import { Stack } from "expo-router";
+import { Stack, router } from "expo-router";
 import { StatusBar } from "expo-status-bar";
+import { useEffect } from "react";
 import "react-native-reanimated";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { ToastProvider } from "@/core/context/ToastContext";
 import { useColorScheme } from "@/hooks/use-color-scheme";
 
+/** Notification setup - no-op in Expo Go (Android SDK 53+) where expo-notifications is unsupported */
+function useNotificationObserver() {
+  useEffect(() => {
+    let sub: { remove: () => void } | null = null;
+    let cancelled = false;
+    import("expo-notifications")
+      .then((Notifications) => {
+        if (cancelled) return;
+        Notifications.setNotificationHandler({
+          handleNotification: async () => ({
+            shouldShowBanner: true,
+            shouldShowList: true,
+            shouldPlaySound: true,
+            shouldSetBadge: false,
+          }),
+        });
+        const redirect = (notification: Notifications.Notification) => {
+          const url = notification.request.content.data?.url;
+          if (typeof url === "string") router.push(url as any);
+        };
+        sub = Notifications.addNotificationResponseReceivedListener(
+          (response) => redirect(response.notification)
+        );
+        return Notifications.getLastNotificationResponseAsync();
+      })
+      .then((response) => {
+        if (cancelled || !response?.notification) return;
+        const url = response.notification.request.content.data?.url;
+        if (typeof url === "string") router.push(url as any);
+      })
+      .catch(() => {
+        // Expo Go on Android SDK 53+ - notifications not supported
+      });
+    return () => {
+      cancelled = true;
+      sub?.remove();
+    };
+  }, []);
+}
+
 export default function RootLayout() {
   const colorScheme = useColorScheme();
+  useNotificationObserver();
 
   return (
+    <GestureHandlerRootView style={{ flex: 1 }}>
     <SafeAreaProvider>
       <ThemeProvider value={colorScheme === "dark" ? DarkTheme : DefaultTheme}>
         <ToastProvider>
@@ -27,5 +71,6 @@ export default function RootLayout() {
         </ToastProvider>
       </ThemeProvider>
     </SafeAreaProvider>
+    </GestureHandlerRootView>
   );
 }

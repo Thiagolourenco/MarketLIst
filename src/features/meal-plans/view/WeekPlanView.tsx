@@ -1,5 +1,5 @@
-import React from 'react';
-import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import React, { useCallback, useMemo } from 'react';
+import { FlatList, ListRenderItem, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { UpdateIcon } from '@/core/ui/icons';
 import { TodayMealCard } from './components/TodayMealCard';
@@ -17,6 +17,7 @@ interface UpcomingMeal {
 interface WeekPlanViewProps {
   dateRange?: string;
   todayMeal?: {
+    id?: string;
     title: string;
     description: string;
     prepTime: string;
@@ -38,16 +39,22 @@ export function WeekPlanView({
   onStartCooking,
 }: WeekPlanViewProps) {
   // Mock data if not provided
-  const defaultTodayMeal = todayMeal || {
-    title: 'Lemon Herb Roasted Chicken',
-    description: 'A simple, flavorful roast perfect for a cozy evening. Uses the rosemary and potatoes from your pantry.',
-    prepTime: '45 min',
-    mealType: 'DINNER',
-  };
+  const defaultTodayMeal = useMemo(
+    () =>
+      todayMeal || {
+        id: "today",
+        title: 'Lemon Herb Roasted Chicken',
+        description: 'A simple, flavorful roast perfect for a cozy evening. Uses the rosemary and potatoes from your pantry.',
+        prepTime: '45 min',
+        mealType: 'DINNER',
+      },
+    [todayMeal],
+  );
 
-  const defaultUpcomingMeals: UpcomingMeal[] = upcomingMeals.length > 0 
-    ? upcomingMeals 
-    : [
+  const defaultUpcomingMeals: UpcomingMeal[] = useMemo(
+    () => (upcomingMeals.length > 0
+      ? upcomingMeals
+      : [
         {
           id: '1',
           title: 'Basil Pesto Pasta',
@@ -69,16 +76,13 @@ export function WeekPlanView({
           prepTime: '20 min',
           tags: ['Low Carb'],
         },
-      ];
+      ]),
+    [upcomingMeals],
+  );
 
-  return (
-    <SafeAreaView style={styles.container} edges={['top']}>
-      <ScrollView
-        style={styles.scrollView}
-        contentContainerStyle={styles.scrollContent}
-        showsVerticalScrollIndicator={false}
-      >
-        {/* Header */}
+  const header = useMemo(
+    () => (
+      <>
         <View style={styles.header}>
           <View style={styles.headerLeft}>
             <Text style={styles.dateRangeText}>{dateRange}</Text>
@@ -95,36 +99,55 @@ export function WeekPlanView({
           </TouchableOpacity>
         </View>
 
-        {/* Today's Meal Section */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Today's Meal</Text>
+          <Text style={styles.sectionTitle}>Today&apos;s Meal</Text>
           <TodayMealCard
             title={defaultTodayMeal.title}
             description={defaultTodayMeal.description}
             prepTime={defaultTodayMeal.prepTime}
             mealType={defaultTodayMeal.mealType}
             imageUrl={defaultTodayMeal.imageUrl}
-            onPress={() => onMealPress?.('today')}
+            onPress={() => onMealPress?.(defaultTodayMeal.id ?? "today")}
             onStartCooking={onStartCooking}
           />
         </View>
 
-        {/* Coming Up Section */}
-        <View style={styles.section}>
+        <View style={styles.comingUpHeader}>
           <Text style={styles.sectionTitle}>Coming Up</Text>
-          {defaultUpcomingMeals.map((meal) => (
-            <UpcomingMealItem
-              key={meal.id}
-              title={meal.title}
-              day={meal.day}
-              prepTime={meal.prepTime}
-              tags={meal.tags}
-              imageUrl={meal.imageUrl}
-              onPress={() => onMealPress?.(meal.id)}
-            />
-          ))}
         </View>
-      </ScrollView>
+      </>
+    ),
+    [dateRange, onRefresh, defaultTodayMeal, onMealPress, onStartCooking],
+  );
+
+  const renderItem: ListRenderItem<UpcomingMeal> = useCallback(
+    ({ item }) => (
+      <UpcomingMealItem
+        title={item.title}
+        day={item.day}
+        prepTime={item.prepTime}
+        tags={item.tags}
+        imageUrl={item.imageUrl}
+        onPress={() => onMealPress?.(item.id)}
+      />
+    ),
+    [onMealPress],
+  );
+
+  return (
+    <SafeAreaView style={styles.container} edges={['top']}>
+      <FlatList
+        data={defaultUpcomingMeals}
+        keyExtractor={(item) => item.id}
+        renderItem={renderItem}
+        ListHeaderComponent={header}
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+        initialNumToRender={4}
+        maxToRenderPerBatch={4}
+        windowSize={5}
+        removeClippedSubviews
+      />
     </SafeAreaView>
   );
 }
@@ -133,9 +156,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#FAFAF9',
-  },
-  scrollView: {
-    flex: 1,
   },
   scrollContent: {
     flexGrow: 1,
@@ -195,6 +215,9 @@ const styles = StyleSheet.create({
   },
   section: {
     marginBottom: 32,
+  },
+  comingUpHeader: {
+    marginBottom: 16,
   },
   sectionTitle: {
     fontFamily: 'Liberation Sans',

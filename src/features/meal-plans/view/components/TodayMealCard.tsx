@@ -1,13 +1,13 @@
-import { Image } from 'expo-image';
-import React from 'react';
+import { ArrowRightIcon, TimerIcon } from "@/core/ui/icons";
+import { Image } from "expo-image";
+import React from "react";
 import {
   ImageSourcePropType,
   StyleSheet,
   Text,
   TouchableOpacity,
   View,
-} from 'react-native';
-import { TimerIcon, ArrowRightIcon } from '@/core/ui/icons';
+} from "react-native";
 
 interface TodayMealCardProps {
   title: string;
@@ -30,6 +30,9 @@ export function TodayMealCard({
   onPress,
   onStartCooking,
 }: TodayMealCardProps) {
+  if (__DEV__) {
+    console.log("[TodayMealCard]", title, "imageUrl:", imageUrl ?? "null", "imageSource:", !!imageSource);
+  }
   const content = (
     <View style={styles.container}>
       <View style={styles.imageContainer}>
@@ -91,16 +94,16 @@ export function TodayMealCard({
 
 const styles = StyleSheet.create({
   container: {
-    width: '100%',
-    maxWidth: 345,
-    alignSelf: 'stretch',
-    backgroundColor: '#FFFFFF',
+    width: "100%",
+    // maxWidth: 345,
+    alignSelf: "stretch",
+    backgroundColor: "#FFFFFF",
     borderWidth: 1,
-    borderColor: '#F3F4F6',
+    borderColor: "#F3F4F6",
     borderRadius: 24,
-    overflow: 'hidden',
+    overflow: "hidden",
     marginBottom: 24,
-    shadowColor: '#000',
+    shadowColor: "#000",
     shadowOffset: {
       width: 0,
       height: 8,
@@ -110,26 +113,26 @@ const styles = StyleSheet.create({
     elevation: 4,
   },
   imageContainer: {
-    width: '100%',
+    width: "100%",
     aspectRatio: 343 / 224,
-    position: 'relative',
+    position: "relative",
   },
   mealImage: {
-    width: '100%',
-    height: '100%',
+    width: "100%",
+    height: "100%",
   },
   placeholderImage: {
-    backgroundColor: '#F3F4F6',
+    backgroundColor: "#F3F4F6",
   },
   mealTypeBadge: {
-    position: 'absolute',
+    position: "absolute",
     left: 16,
     top: 16,
     paddingHorizontal: 12,
     paddingVertical: 4,
-    backgroundColor: 'rgba(255, 255, 255, 0.9)',
+    backgroundColor: "rgba(255, 255, 255, 0.9)",
     borderRadius: 8,
-    shadowColor: '#000',
+    shadowColor: "#000",
     shadowOffset: {
       width: 0,
       height: 1,
@@ -141,75 +144,75 @@ const styles = StyleSheet.create({
     // Using backgroundColor with opacity instead
   },
   mealTypeText: {
-    fontFamily: 'Liberation Sans',
-    fontStyle: 'normal',
-    fontWeight: '600',
+    fontFamily: "Liberation Sans",
+    fontStyle: "normal",
+    fontWeight: "600",
     fontSize: 10,
     lineHeight: 16,
-    color: '#1F2937',
-    textTransform: 'uppercase',
+    color: "#1F2937",
+    textTransform: "uppercase",
   },
   contentContainer: {
     padding: 16,
   },
   titleRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "flex-start",
     marginBottom: 8,
   },
   titleText: {
-    fontFamily: 'Liberation Sans',
-    fontStyle: 'normal',
-    fontWeight: '700',
+    fontFamily: "Liberation Sans",
+    fontStyle: "normal",
+    fontWeight: "700",
     fontSize: 20,
     lineHeight: 28,
-    color: '#1F2925',
+    color: "#1F2925",
     flex: 1,
     marginRight: 12,
   },
   timeBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     paddingHorizontal: 8,
     paddingVertical: 4,
-    backgroundColor: '#FAFAF9',
+    backgroundColor: "#FAFAF9",
     borderRadius: 6,
     gap: 4,
   },
   timeText: {
-    fontFamily: 'Liberation Sans',
-    fontStyle: 'normal',
-    fontWeight: '400',
+    fontFamily: "Liberation Sans",
+    fontStyle: "normal",
+    fontWeight: "400",
     fontSize: 12,
     lineHeight: 16,
-    color: '#6B7280',
+    color: "#6B7280",
   },
   descriptionText: {
-    fontFamily: 'Liberation Sans',
-    fontStyle: 'normal',
-    fontWeight: '400',
+    fontFamily: "Liberation Sans",
+    fontStyle: "normal",
+    fontWeight: "400",
     fontSize: 14,
     lineHeight: 20,
-    color: '#6B7280',
+    color: "#6B7280",
     marginBottom: 16,
   },
   startCookingButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: '#34C759',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "#34C759",
     paddingVertical: 14,
     paddingHorizontal: 20,
     borderRadius: 12,
     gap: 8,
   },
   startCookingText: {
-    fontFamily: 'Liberation Sans',
-    fontStyle: 'normal',
-    fontWeight: '600',
+    fontFamily: "Liberation Sans",
+    fontStyle: "normal",
+    fontWeight: "600",
     fontSize: 16,
     lineHeight: 24,
-    color: '#FFFFFF',
+    color: "#FFFFFF",
   },
 });

@@ -20,7 +20,7 @@ export function GroceryListCard({
   total,
   onPress,
 }: GroceryListCardProps) {
-  const progressPercentage = (progress / total) * 100;
+  const progressPercentage = total > 0 ? (progress / total) * 100 : 0;
   const isDone = status === "done";
 
   const content = (
@@ -93,7 +93,7 @@ const styles = StyleSheet.create({
     alignItems: "flex-start",
     padding: 20,
     gap: 16,
-    width: 345,
+    // width: 345,
     minHeight: 128,
     backgroundColor: "#FFFFFF",
     borderWidth: 1,

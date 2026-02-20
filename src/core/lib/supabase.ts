@@ -14,8 +14,8 @@
 //   },
 // });
 
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import { createClient } from "@supabase/supabase-js";
+import "expo-sqlite/localStorage/install";
 import "react-native-url-polyfill/auto";
 
 const noOpLock = async (name, acquireTimeout, fn) => {
@@ -27,7 +27,7 @@ export const supabase = createClient(
   process.env.EXPO_PUBLIC_SUPABASE_KEY!,
   {
     auth: {
-      storage: AsyncStorage,
+      storage: localStorage,
       autoRefreshToken: true,
       persistSession: true,
       detectSessionInUrl: false,

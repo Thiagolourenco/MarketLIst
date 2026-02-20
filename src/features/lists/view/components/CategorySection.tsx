@@ -1,3 +1,4 @@
+import { ContextMenu } from "@/src/core/ui";
 import React from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { ShoppingListItem } from "./ShoppingListItem";
@@ -13,12 +14,16 @@ interface CategorySectionProps {
   category: string;
   items: ShoppingItem[];
   onItemToggle: (category: string, id: string) => void;
+  onRemoveCategory?: (category: string) => void;
+  onDeleteItem?: (category: string, itemId: string) => void;
 }
 
 export function CategorySection({
   category,
   items,
   onItemToggle,
+  onRemoveCategory,
+  onDeleteItem,
 }: CategorySectionProps) {
   const handleToggle = (itemId: string) => {
     onItemToggle(category, itemId);
@@ -26,7 +31,21 @@ export function CategorySection({
 
   return (
     <View style={styles.container}>
-      <Text style={styles.categoryTitle}>{category}</Text>
+      <View style={styles.categoryHeader}>
+        <Text style={styles.categoryTitle}>{category}</Text>
+        {onRemoveCategory && (
+          <ContextMenu
+            trigger={<Text style={styles.moreDots}>⋯</Text>}
+            options={[
+              {
+                label: "Remover categoria",
+                tooltip: "Remove esta categoria e seus itens da lista.",
+                onPress: () => onRemoveCategory(category),
+              },
+            ]}
+          />
+        )}
+      </View>
       <View style={styles.itemsContainer}>
         {items.map((item, index) => (
           <ShoppingListItem
@@ -36,6 +55,9 @@ export function CategorySection({
             quantity={item.quantity}
             checked={item.checked}
             onToggle={handleToggle}
+            onDelete={
+              onDeleteItem ? () => onDeleteItem(category, item.id) : undefined
+            }
             isFirst={index === 0}
           />
         ))}
@@ -48,6 +70,13 @@ const styles = StyleSheet.create({
   container: {
     marginBottom: 24,
   },
+  categoryHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 12,
+    paddingHorizontal: 24,
+  },
   categoryTitle: {
     fontFamily: "Liberation Sans",
     fontStyle: "normal",
@@ -57,11 +86,13 @@ const styles = StyleSheet.create({
     color: "#1F2925",
     textTransform: "uppercase",
     letterSpacing: 0.5,
-    marginBottom: 12,
-    paddingHorizontal: 24,
+  },
+  moreDots: {
+    fontSize: 18,
+    color: "#9CA3AF",
   },
   itemsContainer: {
-    width: 345,
+    // width: 345,
     backgroundColor: "#FFFFFF",
     borderRadius: 16,
     borderWidth: 1,

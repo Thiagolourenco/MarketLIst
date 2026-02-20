@@ -7,7 +7,7 @@ import {
   NotificationIcon,
 } from "@/src/core/ui/icons";
 import { Image } from "expo-image";
-import React, { useState } from "react";
+import React from "react";
 import {
   ScrollView,
   StyleSheet,
@@ -17,11 +17,21 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+export interface FoodPreference {
+  label: string;
+  color: string;
+  bgColor: string;
+}
+
 interface ProfileViewProps {
-  userName?: string;
-  userEmail?: string;
-  userAvatar?: string;
+  userName: string;
+  userEmail: string;
+  userAvatar?: string | null;
   currentPlan?: "FREE" | "PRO";
+  preferences?: FoodPreference[];
+  mealOfTheDayEnabled?: boolean;
+  onMealOfTheDayChange?: (enabled: boolean) => void;
+  isLoading?: boolean;
   onLogOut?: () => void;
   onEditProfile?: () => void;
   onUpgrade?: () => void;
@@ -30,23 +40,20 @@ interface ProfileViewProps {
 }
 
 export function ProfileView({
-  userName = "Sarah Jenkins",
-  userEmail = "sarah.j@example.com",
+  userName,
+  userEmail,
   userAvatar,
   currentPlan = "FREE",
+  preferences = [],
+  mealOfTheDayEnabled = false,
+  onMealOfTheDayChange,
+  isLoading = false,
   onLogOut,
   onEditProfile,
   onUpgrade,
   onEditPreferences,
   onMealHistory,
 }: ProfileViewProps) {
-  const [mealOfTheDayEnabled, setMealOfTheDayEnabled] = useState(true);
-
-  const preferences = [
-    { label: "Vegetarian", color: "#34C759", bgColor: "#E8F8EB" },
-    { label: "Low Carb", color: "#FF9500", bgColor: "#FFF4E6" },
-    { label: "Budget Friendly", color: "#007AFF", bgColor: "#E6F2FF" },
-  ];
 
   return (
     <View style={styles.container}>
@@ -67,7 +74,11 @@ export function ProfileView({
         {/* User Profile Section */}
         <View style={styles.profileSection}>
           <View style={styles.avatarContainer}>
-            {userAvatar ? (
+            {isLoading ? (
+              <View style={[styles.avatarPlaceholder, styles.loadingPlaceholder]}>
+                <Text style={styles.avatarInitial}>…</Text>
+              </View>
+            ) : userAvatar ? (
               <Image
                 source={{ uri: userAvatar }}
                 style={styles.avatar}
@@ -76,20 +87,28 @@ export function ProfileView({
             ) : (
               <View style={styles.avatarPlaceholder}>
                 <Text style={styles.avatarInitial}>
-                  {userName.charAt(0).toUpperCase()}
+                  {userName ? userName.charAt(0).toUpperCase() : "U"}
                 </Text>
               </View>
             )}
-            <TouchableOpacity style={styles.cameraButton} activeOpacity={0.7}>
-              <CameraSmallIcon width={12} height={12} color="#6B7280" />
-            </TouchableOpacity>
+            {!isLoading && (
+              <TouchableOpacity style={styles.cameraButton} activeOpacity={0.7}>
+                <CameraSmallIcon width={12} height={12} color="#6B7280" />
+              </TouchableOpacity>
+            )}
           </View>
           <View style={styles.userInfo}>
-            <Text style={styles.userName}>{userName}</Text>
-            <Text style={styles.userEmail}>{userEmail}</Text>
-            <TouchableOpacity onPress={onEditProfile} activeOpacity={0.7}>
-              <Text style={styles.editProfileText}>Edit Profile</Text>
-            </TouchableOpacity>
+            <Text style={styles.userName}>
+              {isLoading ? "Carregando…" : userName || "User"}
+            </Text>
+            <Text style={styles.userEmail}>
+              {isLoading ? "…" : userEmail || ""}
+            </Text>
+            {!isLoading && (
+              <TouchableOpacity onPress={onEditProfile} activeOpacity={0.7}>
+                <Text style={styles.editProfileText}>Edit Profile</Text>
+              </TouchableOpacity>
+            )}
           </View>
         </View>
 
@@ -156,6 +175,7 @@ export function ProfileView({
             ))}
             <TouchableOpacity
               style={styles.addPreferenceButton}
+              onPress={onEditPreferences}
               activeOpacity={0.7}
             >
               <Text style={styles.addPreferenceText}>+</Text>
@@ -193,7 +213,7 @@ export function ProfileView({
               </View>
               <Switch
                 value={mealOfTheDayEnabled}
-                onValueChange={setMealOfTheDayEnabled}
+                onValueChange={(v) => onMealOfTheDayChange?.(v)}
               />
             </View>
           </View>
@@ -305,6 +325,9 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.1,
     shadowRadius: 3,
     elevation: 4,
+  },
+  loadingPlaceholder: {
+    backgroundColor: "#E5E7EB",
   },
   avatarInitial: {
     fontFamily: "Liberation Sans",

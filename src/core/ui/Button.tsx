@@ -1,11 +1,11 @@
 import React from "react";
 import {
-    ActivityIndicator,
-    StyleSheet,
-    TextStyle,
-    TouchableOpacity,
-    View,
-    ViewStyle,
+  ActivityIndicator,
+  StyleSheet,
+  TextStyle,
+  TouchableOpacity,
+  View,
+  ViewStyle,
 } from "react-native";
 import { Typography } from "./Typography";
 
@@ -74,7 +74,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     padding: 0,
     width: "100%",
-    maxWidth: 323,
+    // maxWidth: 323,
     height: 56,
     alignSelf: "stretch",
   },
@@ -109,7 +109,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     height: 60,
     paddingVertical: 16,
-    maxWidth: 345,
+    // maxWidth: 345,
   },
   disabled: {
     opacity: 0.5,

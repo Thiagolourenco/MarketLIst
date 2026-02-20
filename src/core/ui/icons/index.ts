@@ -36,3 +36,5 @@ export * from './BellIcon';
 export * from './HistoryIcon';
 export * from './ChevronRightIcon';
 export * from './NotificationIcon';
+export * from './PencilIcon';
+export * from './TrashIcon';

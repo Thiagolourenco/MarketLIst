@@ -14,6 +14,11 @@ export function useRecipeVM(recipeId: string) {
   }, [recipeId]);
 
   const loadRecipe = async () => {
+    if (!recipeId) {
+      setError("Recipe ID inválido");
+      setIsLoading(false);
+      return;
+    }
     setIsLoading(true);
     try {
       const data = await repository.getById(recipeId);

@@ -43,8 +43,8 @@ export function SignUpView() {
       setLocalError(null);
       const result = await signUp(name, email, password);
       if (result.success) {
-        toast.success("Conta criada com sucesso!");
-        router.replace("/");
+        toast.success("Conta criada com sucesso! Faça login para continuar.");
+        setTimeout(() => router.replace("/(auth)/sign-in"), 1000);
       } else if (result.error) {
         toast.error(result.error);
       }

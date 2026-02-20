@@ -4,5 +4,5 @@ export * from './CategorySection';
 export * from './AddItemButton';
 export * from './GenerateMealPlanButton';
 export * from './CreateListBottomSheet';
-
-export type { ShoppingItem } from './CategorySection';
+export * from './CategoryOptionsMenu';
+export * from './SwipeableDeleteRow';

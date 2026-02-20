@@ -7,27 +7,48 @@ interface AppScreenWrapperProps {
   children: React.ReactNode;
 }
 
+/**
+ * Telas onde o BottomTabBar é exibido:
+ * - Home: /(app)/home
+ * - List (listas de compras): /(app)/list
+ * - Calendar/Week: /(app)/week e /(app)/week/[weekId]
+ * - Profile: /(app)/settings
+ */
+const TAB_BAR_WHITELIST: { test: (path: string) => boolean; route: TabRoute }[] = [
+  { test: (p) => /^\/\(app\)\/home\/?$/.test(p) || p === '/home', route: 'home' },
+  { test: (p) => /^\/\(app\)\/list\/?$/.test(p) || p === '/list', route: 'list' },
+  { test: (p) => /^\/\(app\)\/week\/?$/.test(p) || p === '/week', route: 'calendar' },
+  {
+    // week/[weekId] - exclui week/generate (tela de loading)
+    test: (p) =>
+      (/^\/\(app\)\/week\/(?!generate$)[^/]+\/?$/.test(p) ||
+        /^\/week\/(?!generate$)[^/]+/.test(p)),
+    route: 'calendar',
+  },
+  { test: (p) => /^\/\(app\)\/settings\/?$/.test(p) || p === '/settings', route: 'profile' },
+];
+
+function getActiveRoute(pathname: string): TabRoute {
+  const path = pathname || '';
+  for (const { test, route } of TAB_BAR_WHITELIST) {
+    if (test(path)) return route;
+  }
+  return 'home';
+}
+
+function shouldShowBottomTab(pathname: string): boolean {
+  const path = pathname || '';
+  return TAB_BAR_WHITELIST.some(({ test }) => test(path));
+}
+
 export function AppScreenWrapper({ children }: AppScreenWrapperProps) {
   const pathname = usePathname();
   const router = useRouter();
 
-  // Map pathnames to tab routes
-  const getActiveRoute = (): TabRoute => {
-    const path = pathname || '';
-    
-    // Check exact matches first
-    if (path === '/(app)/home' || path.includes('/home')) return 'home';
-    if (path === '/(app)/list' || (path.includes('/list') && !path.includes('/list/'))) return 'list';
-    if (path === '/(app)/week' || (path.includes('/week') && !path.includes('/week/'))) return 'calendar';
-    if (path.includes('/settings')) return 'profile';
-    
-    return 'home'; // default
-  };
+  const activeRoute = getActiveRoute(pathname);
 
   const handleRouteChange = (route: TabRoute) => {
-    // Prevent navigation if already on the target route
-    const currentRoute = getActiveRoute();
-    if (currentRoute === route) return;
+    if (activeRoute === route) return;
 
     switch (route) {
       case 'home':
@@ -45,20 +66,14 @@ export function AppScreenWrapper({ children }: AppScreenWrapperProps) {
     }
   };
 
-  // Don't show bottom tab on paywall or other modal/detail screens
-  const shouldShowBottomTab = 
-    !pathname?.includes('/paywall') && 
-    !pathname?.includes('/recipe/') &&
-    !pathname?.includes('/list/') &&
-    !pathname?.includes('/week/') &&
-    pathname !== '/(app)/list/create';
+  const showBottomTab = shouldShowBottomTab(pathname);
 
   return (
     <View style={styles.container}>
       {children}
-      {shouldShowBottomTab && (
+      {showBottomTab && (
         <BottomTabBar
-          activeRoute={getActiveRoute()}
+          activeRoute={activeRoute}
           onRouteChange={handleRouteChange}
         />
       )}

@@ -1,21 +1,27 @@
-import { StyleSheet, View, Text } from 'react-native';
+import { PreferencesView } from '@/src/features/profile/view/PreferencesView';
+import { usePreferencesVM } from '@/src/features/profile/view-model/usePreferencesVM';
+import React from 'react';
 
 export default function PreferencesScreen() {
+  const {
+    preferences,
+    isLoading,
+    error,
+    isSaving,
+    maxPreferences,
+    addPreference,
+    removePreference,
+  } = usePreferencesVM();
+
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Preferences</Text>
-    </View>
+    <PreferencesView
+      preferences={preferences}
+      isLoading={isLoading}
+      isSaving={isSaving}
+      error={error}
+      maxPreferences={maxPreferences}
+      onAdd={addPreference}
+      onRemove={removePreference}
+    />
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  title: {
-    fontSize: 20,
-    fontWeight: 'bold',
-  },
-});

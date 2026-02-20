@@ -218,7 +218,7 @@ const styles = StyleSheet.create({
   },
   blurView: {
     width: 345,
-    maxWidth: 384,
+    // maxWidth: 384,
     height: 66,
     borderRadius: 9999,
     borderWidth: 1,

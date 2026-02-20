@@ -1,27 +1,45 @@
-import { useState } from 'react';
-import { MealPlansRepository } from '../data/MealPlansRepository';
-import { WeekPlan } from '../domain/week-plan.entity';
+import { useSession } from "@/core/hooks/useSession";
+import { useCallback, useState } from "react";
+import { MealPlansRepository } from "../data/MealPlansRepository";
 
 export function useGeneratePlanVM() {
+  const { session } = useSession();
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const repository = new MealPlansRepository();
+  const generatePlan = useCallback(
+    async (listId: string): Promise<string | null> => {
+      const runId = `vm-${Date.now()}`;
+      console.log("[useGeneratePlanVM] start", { runId, listId });
+      const userId = session?.user?.id;
+      if (!userId) {
+        console.log("[useGeneratePlanVM] no user", { runId });
+        setError("Faça login para gerar o plano.");
+        return null;
+      }
 
-  const generatePlan = async (preferences: any): Promise<WeekPlan | null> => {
-    setIsLoading(true);
-    setError(null);
+      setIsLoading(true);
+      setError(null);
 
-    try {
-      const plan = await repository.generate(preferences);
-      return plan;
-    } catch (err: any) {
-      setError(err.message);
-      return null;
-    } finally {
-      setIsLoading(false);
-    }
-  };
+      try {
+        const repository = new MealPlansRepository();
+        const result = await repository.generateFromList(listId, userId);
+        console.log("[useGeneratePlanVM] success", {
+          runId,
+          weekPlanId: result.weekPlanId,
+        });
+        return result.weekPlanId;
+      } catch (err: unknown) {
+        console.log("[useGeneratePlanVM] error", { runId, err });
+        setError(err instanceof Error ? err.message : "Erro ao gerar plano");
+        return null;
+      } finally {
+        console.log("[useGeneratePlanVM] done", { runId });
+        setIsLoading(false);
+      }
+    },
+    [session?.user?.id],
+  );
 
   return {
     generatePlan,

@@ -1,6 +1,7 @@
+import { CheckIcon } from "@/src/core/ui/icons";
 import React from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import { CheckIcon } from "@/src/core/ui/icons";
+import { SwipeableDeleteRow } from "./SwipeableDeleteRow";
 
 interface ShoppingListItemProps {
   id: string;
@@ -8,17 +9,18 @@ interface ShoppingListItemProps {
   quantity: string;
   checked: boolean;
   onToggle: (id: string) => void;
+  onDelete?: () => void;
   isFirst?: boolean;
 }
 
-export function ShoppingListItem({
+function ItemRow({
   id,
   name,
   quantity,
   checked,
   onToggle,
-  isFirst = false,
-}: ShoppingListItemProps) {
+  isFirst,
+}: Omit<ShoppingListItemProps, "onDelete">) {
   return (
     <TouchableOpacity
       style={[styles.container, isFirst && styles.firstItem]}
@@ -30,15 +32,40 @@ export function ShoppingListItem({
       </View>
 
       <View style={styles.content}>
-        <Text style={[styles.name, checked && styles.nameChecked]}>
-          {name}
-        </Text>
+        <Text style={[styles.name, checked && styles.nameChecked]}>{name}</Text>
         <Text style={[styles.quantity, checked && styles.quantityChecked]}>
           {quantity}
         </Text>
       </View>
     </TouchableOpacity>
   );
+}
+
+export function ShoppingListItem({
+  id,
+  name,
+  quantity,
+  checked,
+  onToggle,
+  onDelete,
+  isFirst = false,
+}: ShoppingListItemProps) {
+  const row = (
+    <ItemRow
+      id={id}
+      name={name}
+      quantity={quantity}
+      checked={checked}
+      onToggle={onToggle}
+      isFirst={isFirst}
+    />
+  );
+
+  if (onDelete) {
+    return <SwipeableDeleteRow onDelete={onDelete}>{row}</SwipeableDeleteRow>;
+  }
+
+  return row;
 }
 
 const styles = StyleSheet.create({

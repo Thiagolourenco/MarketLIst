@@ -1,6 +1,16 @@
-import React, { useState } from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { router } from "expo-router";
+import React, { useEffect, useState } from "react";
+import {
+  ActivityIndicator,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { ListsRepository } from "../data/ListsRepository";
 import {
   AddItemButton,
   CategorySection,
@@ -9,61 +19,194 @@ import {
   ShoppingItem,
 } from "./components";
 
-export function ListDetailsView() {
-  // Mock data - será substituído por dados reais depois
+type ListDetailsViewProps = {
+  listId: string;
+};
+
+export function ListDetailsView({ listId }: ListDetailsViewProps) {
+  const [repository] = useState(() => new ListsRepository());
+  const [isLoading, setIsLoading] = useState(true);
+  const [listName, setListName] = useState("Shopping List");
+  const [categoryIdsByName, setCategoryIdsByName] = useState<Record<string, string>>({});
+  const [isAddingItem, setIsAddingItem] = useState(false);
+  const [newItemName, setNewItemName] = useState("");
+  const [newItemQuantity, setNewItemQuantity] = useState("");
+  const [isSavingItem, setIsSavingItem] = useState(false);
   const [items, setItems] = useState<Record<string, ShoppingItem[]>>({
-    PRODUCE: [
-      { id: "1", name: "Avocados", quantity: "2 units", checked: true },
-      { id: "2", name: "Spinach", quantity: "1 bag", checked: false },
-      { id: "3", name: "Cherry Tomatoes", quantity: "1 pint", checked: true },
-    ],
-    "DAIRY & EGGS": [
-      { id: "4", name: "Oat Milk", quantity: "1 carton", checked: false },
-      { id: "5", name: "Eggs", quantity: "1 dozen", checked: true },
-    ],
+    ITENS: [],
   });
 
-  const handleItemToggle = (category: string, itemId: string) => {
-    setItems((prev) => ({
-      ...prev,
-      [category]: prev[category].map((item) =>
-        item.id === itemId ? { ...item, checked: !item.checked } : item,
-      ),
-    }));
+  useEffect(() => {
+    const load = async () => {
+      if (!listId) return;
+      setIsLoading(true);
+      try {
+        const details = await repository.getListDetails(listId);
+        setListName(details.name);
+        const grouped: Record<string, ShoppingItem[]> = {};
+        const idMap: Record<string, string> = {};
+        details.categories.forEach((category) => {
+          idMap[category.name] = category.id;
+          grouped[category.name] = category.items.map((item) => ({
+            id: item.id,
+            name: item.name,
+            quantity: item.quantityLabel,
+            checked: item.checked,
+          }));
+        });
+        setCategoryIdsByName(idMap);
+        setItems(Object.keys(grouped).length > 0 ? grouped : { ITENS: [] });
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    load();
+  }, [listId, repository]);
+
+  const handleItemToggle = async (category: string, itemId: string) => {
+    let nextChecked = false;
+    setItems((prev) => {
+      const nextCategoryItems = prev[category].map((item) => {
+        if (item.id === itemId) {
+          nextChecked = !item.checked;
+          return { ...item, checked: nextChecked };
+        }
+        return item;
+      });
+      return { ...prev, [category]: nextCategoryItems };
+    });
+
+    try {
+      await repository.updateItemChecked(itemId, nextChecked);
+    } catch {
+      setItems((prev) => {
+        const rollback = prev[category].map((item) =>
+          item.id === itemId ? { ...item, checked: !nextChecked } : item,
+        );
+        return { ...prev, [category]: rollback };
+      });
+    }
   };
 
   const handleAddItem = () => {
-    // TODO: Implementar modal de adicionar item
-    console.log("Add item pressed");
+    setIsAddingItem((prev) => !prev);
+  };
+
+  const handleSaveItem = async () => {
+    const itemName = newItemName.trim();
+    if (!itemName) return;
+    setIsSavingItem(true);
+    try {
+      const existingCategoryNames = Object.keys(items).filter(
+        (categoryName) => categoryName !== "ITENS" && categoryName !== "OUTROS",
+      );
+      const firstCategoryName =
+        existingCategoryNames[0] ??
+        (Object.keys(items).find((categoryName) => categoryName !== "ITENS") || "OUTROS");
+      const categoryId = categoryIdsByName[firstCategoryName] ?? null;
+
+      const created = await repository.addItemToList(
+        listId,
+        categoryId,
+        itemName,
+        newItemQuantity,
+      );
+
+      const targetCategoryName = categoryId ? firstCategoryName : "OUTROS";
+      const nextCategoryIdMap = { ...categoryIdsByName };
+      if (!categoryId) {
+        nextCategoryIdMap[targetCategoryName] = created.categoryId;
+        setCategoryIdsByName(nextCategoryIdMap);
+      }
+
+      setItems((prev) => {
+        const categoryItems = prev[targetCategoryName] ?? [];
+        return {
+          ...prev,
+          [targetCategoryName]: [
+            ...categoryItems,
+            {
+              id: created.id,
+              name: created.name,
+              quantity: created.quantityLabel,
+              checked: created.checked,
+            },
+          ],
+        };
+      });
+
+      setNewItemName("");
+      setNewItemQuantity("");
+      setIsAddingItem(false);
+    } finally {
+      setIsSavingItem(false);
+    }
   };
 
   const handleGenerateMealPlan = () => {
-    // TODO: Implementar navegação para gerar plano de refeições
-    console.log("Generate meal plan pressed");
+    router.push(`/(app)/week/generate?listId=${listId}`);
   };
 
   return (
     <View style={styles.container}>
       <SafeAreaView edges={["top"]} style={styles.safeArea}>
-        <ListHeader title="This Week's Shopping" />
+        <ListHeader title={listName} />
       </SafeAreaView>
 
-      <ScrollView
-        style={styles.scrollView}
-        contentContainerStyle={styles.scrollContent}
-        showsVerticalScrollIndicator={false}
-      >
-        {Object.entries(items).map(([category, categoryItems]) => (
-          <CategorySection
-            key={category}
-            category={category}
-            items={categoryItems}
-            onItemToggle={handleItemToggle}
-          />
-        ))}
+      {isLoading ? (
+        <View style={styles.loadingContainer}>
+          <ActivityIndicator size="large" color="#34C759" />
+        </View>
+      ) : (
+        <ScrollView
+          style={styles.scrollView}
+          contentContainerStyle={styles.scrollContent}
+          showsVerticalScrollIndicator={false}
+        >
+          {Object.entries(items).map(([category, categoryItems]) => (
+            <CategorySection
+              key={category}
+              category={category}
+              items={categoryItems}
+              onItemToggle={handleItemToggle}
+            />
+          ))}
 
-        <AddItemButton onPress={handleAddItem} />
-      </ScrollView>
+          {isAddingItem && (
+            <View style={styles.addInlineContainer}>
+              <TextInput
+                style={styles.addItemNameInput}
+                value={newItemName}
+                onChangeText={setNewItemName}
+                placeholder="Nome do item"
+                placeholderTextColor="#9CA3AF"
+              />
+              <TextInput
+                style={styles.addItemQtyInput}
+                value={newItemQuantity}
+                onChangeText={setNewItemQuantity}
+                placeholder="Qtd (ex: 2 kg)"
+                placeholderTextColor="#9CA3AF"
+              />
+              <TouchableOpacity
+                style={[
+                  styles.saveItemButton,
+                  (!newItemName.trim() || isSavingItem) && styles.saveItemButtonDisabled,
+                ]}
+                onPress={handleSaveItem}
+                disabled={!newItemName.trim() || isSavingItem}
+                activeOpacity={0.8}
+              >
+                <Text style={styles.saveItemButtonText}>
+                  {isSavingItem ? "Salvando..." : "Salvar item"}
+                </Text>
+              </TouchableOpacity>
+            </View>
+          )}
+
+          <AddItemButton onPress={handleAddItem} />
+        </ScrollView>
+      )}
       <View style={styles.generateMealPlanButtonContainer}>
         <GenerateMealPlanButton onPress={handleGenerateMealPlan} />
       </View>
@@ -86,6 +229,51 @@ const styles = StyleSheet.create({
   scrollContent: {
     paddingTop: 8,
     paddingBottom: 100, // Space for BottomTabBar
+  },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  addInlineContainer: {
+    marginHorizontal: 24,
+    marginBottom: 16,
+    padding: 12,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: "#E5E7EB",
+    backgroundColor: "#FFFFFF",
+    gap: 10,
+  },
+  addItemNameInput: {
+    borderWidth: 1,
+    borderColor: "#E5E7EB",
+    borderRadius: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    color: "#1F2925",
+  },
+  addItemQtyInput: {
+    borderWidth: 1,
+    borderColor: "#E5E7EB",
+    borderRadius: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    color: "#1F2925",
+  },
+  saveItemButton: {
+    marginTop: 4,
+    backgroundColor: "#34C759",
+    borderRadius: 10,
+    paddingVertical: 12,
+    alignItems: "center",
+  },
+  saveItemButtonDisabled: {
+    backgroundColor: "#A7DDB7",
+  },
+  saveItemButtonText: {
+    color: "#FFFFFF",
+    fontWeight: "600",
   },
   generateMealPlanButtonContainer: {
     position: "absolute",

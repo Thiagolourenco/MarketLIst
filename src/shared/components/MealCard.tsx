@@ -58,7 +58,7 @@ export function MealCard({
 
   if (onPress) {
     return (
-      <TouchableOpacity onPress={onPress} activeOpacity={0.7}>
+      <TouchableOpacity onPress={onPress} activeOpacity={0.7} style={styles.pressable}>
         {content}
       </TouchableOpacity>
     );
@@ -68,13 +68,14 @@ export function MealCard({
 }
 
 const styles = StyleSheet.create({
+  pressable: {
+    flex: 1,
+  },
   container: {
-    boxSizing: "border-box",
-    display: "flex",
     flexDirection: "column",
     alignItems: "flex-start",
     padding: 12,
-    width: 164.5,
+    flex: 1,
     height: 196.88,
     backgroundColor: "#FFFFFF",
     borderWidth: 1,
@@ -90,12 +91,9 @@ const styles = StyleSheet.create({
     elevation: 2,
   },
   imageContainer: {
-    display: "flex",
-    flexDirection: "column",
     justifyContent: "center",
     alignItems: "flex-start",
-    padding: 0,
-    width: 138.5,
+    width: "100%",
     height: 103.88,
     borderRadius: 12,
     position: "relative",

@@ -1,8 +1,8 @@
-import { useState, useEffect } from 'react';
-import { MealPlansRepository } from '../data/MealPlansRepository';
-import { WeekPlan } from '../domain/week-plan.entity';
+import { useEffect, useState } from "react";
+import { MealPlansRepository } from "../data/MealPlansRepository";
+import { WeekPlan } from "../domain/week-plan.entity";
 
-export function useWeekPlanVM(weekId: string) {
+export function useWeekPlanVM(weekId?: string) {
   const [plan, setPlan] = useState<WeekPlan | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -15,8 +15,11 @@ export function useWeekPlanVM(weekId: string) {
 
   const loadPlan = async () => {
     setIsLoading(true);
+    setError(null);
     try {
-      const data = await repository.getById(weekId);
+      const data = weekId
+        ? await repository.getById(weekId)
+        : await repository.getLatest();
       setPlan(data);
     } catch (err: any) {
       setError(err.message);

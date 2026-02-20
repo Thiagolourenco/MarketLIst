@@ -1,46 +1,12 @@
-import React from "react";
+import { formatCreatedAt } from "@/src/shared/utils/format";
 import { ScrollView, StyleSheet, View, Text } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router } from "expo-router";
 import { GroceryListCard } from "@/src/shared/components";
-
-interface GroceryList {
-  id: string;
-  title: string;
-  subtitle: string;
-  status: "active" | "done";
-  progress: number;
-  total: number;
-}
+import { useHomeVM } from "../view-model/useHomeVM";
 
 export function ListsScreenView() {
-  // Mock data - será substituído por dados reais depois
-  const lists: GroceryList[] = [
-    {
-      id: "1",
-      title: "This Week's Shopping",
-      subtitle: "Created Oct 26",
-      status: "active",
-      progress: 12,
-      total: 16,
-    },
-    {
-      id: "2",
-      title: "Thanksgiving Prep",
-      subtitle: "Created Oct 19",
-      status: "done",
-      progress: 25,
-      total: 25,
-    },
-    {
-      id: "3",
-      title: "Weekly Groceries",
-      subtitle: "Created Oct 20",
-      status: "active",
-      progress: 8,
-      total: 15,
-    },
-  ];
+  const { lists, isLoading, error } = useHomeVM();
 
   const handleListPress = (listId: string) => {
     router.push(`/(app)/list/${listId}`);
@@ -58,17 +24,25 @@ export function ListsScreenView() {
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.listsContainer}>
-          {lists.map((list) => (
-            <GroceryListCard
-              key={list.id}
-              title={list.title}
-              subtitle={list.subtitle}
-              status={list.status}
-              progress={list.progress}
-              total={list.total}
-              onPress={() => handleListPress(list.id)}
-            />
-          ))}
+          {isLoading ? (
+            <Text style={styles.stateText}>Carregando listas...</Text>
+          ) : error ? (
+            <Text style={styles.stateText}>Erro ao carregar: {error}</Text>
+          ) : lists.length === 0 ? (
+            <Text style={styles.stateText}>Nenhuma lista criada ainda.</Text>
+          ) : (
+            lists.map((list) => (
+              <GroceryListCard
+                key={list.id}
+                title={list.name}
+                subtitle={formatCreatedAt(list.createdAt)}
+                status={(list.status === "done" ? "done" : "active") as "active" | "done"}
+                progress={0}
+                total={0}
+                onPress={() => handleListPress(list.id)}
+              />
+            ))
+          )}
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -104,5 +78,10 @@ const styles = StyleSheet.create({
   listsContainer: {
     paddingHorizontal: 24,
     gap: 12,
+  },
+  stateText: {
+    color: "#6B7280",
+    fontSize: 14,
+    lineHeight: 20,
   },
 });
