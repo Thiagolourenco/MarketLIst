@@ -22,49 +22,35 @@ export function GroceryListsSection({
   onViewAll,
   onListPress,
 }: GroceryListsSectionProps) {
-  // Mock data for now - will be replaced with real data
-  const defaultLists: GroceryList[] = [
-    {
-      id: "1",
-      title: "This Week's Shopping",
-      subtitle: "Created Oct 26",
-      status: "active",
-      progress: 12,
-      total: 16,
-    },
-    {
-      id: "2",
-      title: "Thanksgiving Prep",
-      subtitle: "Created Oct 19",
-      status: "done",
-      progress: 25,
-      total: 25,
-    },
-  ];
-
-  const displayLists = lists.length > 0 ? lists : defaultLists;
+  const hasLists = lists.length > 0;
 
   return (
     <View style={styles.container}>
       <View style={styles.header}>
         <Text style={styles.title}>Grocery Lists</Text>
-        <TouchableOpacity onPress={onViewAll} activeOpacity={0.7}>
-          <Text style={styles.viewAllButton}>View All</Text>
-        </TouchableOpacity>
+        {hasLists ? (
+          <TouchableOpacity onPress={onViewAll} activeOpacity={0.7}>
+            <Text style={styles.viewAllButton}>View All</Text>
+          </TouchableOpacity>
+        ) : null}
       </View>
 
       <View style={styles.listsContainer}>
-        {displayLists.map((list) => (
-          <GroceryListCard
-            key={list.id}
-            title={list.title}
-            subtitle={list.subtitle}
-            status={list.status}
-            progress={list.progress}
-            total={list.total}
-            onPress={() => onListPress?.(list.id)}
-          />
-        ))}
+        {hasLists ? (
+          lists.map((list) => (
+            <GroceryListCard
+              key={list.id}
+              title={list.title}
+              subtitle={list.subtitle}
+              status={list.status}
+              progress={list.progress}
+              total={list.total}
+              onPress={() => onListPress?.(list.id)}
+            />
+          ))
+        ) : (
+          <Text style={styles.emptyText}>No grocery lists yet.</Text>
+        )}
       </View>
     </View>
   );
@@ -104,5 +90,10 @@ const styles = StyleSheet.create({
   },
   listsContainer: {
     gap: 12,
+  },
+  emptyText: {
+    color: "#6B7280",
+    fontSize: 14,
+    lineHeight: 20,
   },
 });

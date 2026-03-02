@@ -27,6 +27,8 @@ export type ParsedQuantity = {
   unit: string | null;
 };
 
+export type ListItemCounts = Record<string, { total: number; checked: number }>;
+
 export class ListsRepository {
   async getAll(): Promise<GroceryList[]> {
     const { data, error } = await supabase
@@ -37,6 +39,26 @@ export class ListsRepository {
     console.log("data", data);
     if (error) throw error;
     return data?.map(mapToGroceryList) || [];
+  }
+
+  /** Retorna total e quantidade marcada (checked) de itens por lista, para exibir progresso. */
+  async getItemCounts(listIds: string[]): Promise<ListItemCounts> {
+    if (listIds.length === 0) return {};
+    const { data, error } = await supabase
+      .from("grocery_items")
+      .select("list_id, checked")
+      .in("list_id", listIds);
+    if (error) throw error;
+    const counts: ListItemCounts = {};
+    for (const id of listIds) counts[id] = { total: 0, checked: 0 };
+    for (const row of data ?? []) {
+      const id = row.list_id;
+      if (counts[id] != null) {
+        counts[id].total += 1;
+        if (row.checked) counts[id].checked += 1;
+      }
+    }
+    return counts;
   }
 
   async getById(id: string): Promise<GroceryList> {

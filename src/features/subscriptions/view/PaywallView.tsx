@@ -179,7 +179,7 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   description: {
-    width: 335.06,
+    // width: 335.06,
     height: 48,
     fontFamily: "Inter",
     fontWeight: "400",
@@ -216,16 +216,16 @@ const styles = StyleSheet.create({
     color: "#1C1C1E",
   },
   plansContainer: {
-    width: "100%",
+    // width: "100%",
     marginTop: 32,
     marginBottom: 24,
   },
   ctaButton: {
-    width: 345,
+    // width: 345,
     marginBottom: 16,
   },
   footer: {
-    width: 345,
+    // width: 345,
     flexDirection: "column",
     alignItems: "center",
     marginTop: 8,

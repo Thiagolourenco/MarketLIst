@@ -5,6 +5,7 @@ import {
   InsightIcon,
   Typography,
 } from "@/src/core/ui";
+import { useSession } from "@/core/hooks/useSession";
 import { Image } from "expo-image";
 import { router } from "expo-router";
 import React, { useEffect, useRef, useState } from "react";
@@ -72,6 +73,7 @@ const onboardingSlides: OnboardingSlide[] = [
 ];
 
 export function OnboardingView() {
+  const { session, isLoading: isSessionLoading } = useSession();
   const [currentIndex, setCurrentIndex] = useState(0);
   const scrollViewRef = useRef<ScrollView>(null);
   
@@ -115,6 +117,14 @@ export function OnboardingView() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentIndex]);
 
+  const goToPaywallOrSignIn = () => {
+    if (!isSessionLoading && session) {
+      router.replace("/(app)/paywall");
+      return;
+    }
+    router.replace("/(auth)/sign-in");
+  };
+
   const handleContinue = () => {
     if (currentIndex < onboardingSlides.length - 1) {
       const nextIndex = currentIndex + 1;
@@ -124,13 +134,14 @@ export function OnboardingView() {
       });
       setCurrentIndex(nextIndex);
     } else {
-      // Navigate to paywall after "Get Started"
-      router.push("/(app)/paywall");
+      // Após última parte do onboarding → tela de planos (pagamento obrigatório para acessar o app)
+      goToPaywallOrSignIn();
     }
   };
 
   const handleSkip = () => {
-    router.replace("/(auth)/sign-in");
+    // Skip também leva aos planos; acesso ao app só após pagamento inicial
+    goToPaywallOrSignIn();
   };
 
   const currentSlide = onboardingSlides[currentIndex];

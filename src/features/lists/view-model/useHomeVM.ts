@@ -3,9 +3,14 @@ import { useCallback, useEffect, useState } from "react";
 import { CreateCategoryInput, ListsRepository } from "../data/ListsRepository";
 import { GroceryList } from "../domain/grocery-list.entity";
 
+export type GroceryListWithProgress = GroceryList & {
+  totalItems: number;
+  checkedItems: number;
+};
+
 export function useHomeVM() {
   const { session, isLoading: isSessionLoading } = useSession();
-  const [lists, setLists] = useState<GroceryList[]>([]);
+  const [lists, setLists] = useState<GroceryListWithProgress[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [createError, setCreateError] = useState<string | null>(null);
@@ -17,7 +22,14 @@ export function useHomeVM() {
     setError(null);
     try {
       const data = await repository.getAll();
-      setLists(data);
+      const ids = data.map((l) => l.id);
+      const counts = ids.length > 0 ? await repository.getItemCounts(ids) : {};
+      const withProgress: GroceryListWithProgress[] = data.map((l) => ({
+        ...l,
+        totalItems: counts[l.id]?.total ?? 0,
+        checkedItems: counts[l.id]?.checked ?? 0,
+      }));
+      setLists(withProgress);
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Erro ao carregar listas");
     } finally {

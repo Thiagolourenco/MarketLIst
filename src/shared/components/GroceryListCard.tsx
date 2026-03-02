@@ -53,6 +53,7 @@ export function GroceryListCard({
             style={[styles.progressText, isDone && styles.progressTextDone]}
           >
             {progress}/{total}
+            {total > 0 ? ` (${Math.round(progressPercentage)}%)` : ""}
           </Text>
         </View>
 

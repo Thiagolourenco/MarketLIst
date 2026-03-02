@@ -1,5 +1,10 @@
 import { Stack } from 'expo-router';
 
+// Garante que a primeira tela ao abrir (auth) seja sempre Login, nunca Onboarding
+export const unstable_settings = {
+  initialRouteName: 'sign-in',
+};
+
 export default function AuthLayout() {
   return (
     <Stack
@@ -7,9 +12,9 @@ export default function AuthLayout() {
         headerShown: false,
       }}
     >
-      <Stack.Screen name="onboarding" />
       <Stack.Screen name="sign-in" />
       <Stack.Screen name="sign-up" />
+      <Stack.Screen name="onboarding" />
       <Stack.Screen name="forgot-password" />
     </Stack>
   );

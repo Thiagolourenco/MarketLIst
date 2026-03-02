@@ -37,8 +37,8 @@ export function ListsScreenView() {
                 title={list.name}
                 subtitle={formatCreatedAt(list.createdAt)}
                 status={(list.status === "done" ? "done" : "active") as "active" | "done"}
-                progress={0}
-                total={0}
+                progress={list.checkedItems}
+                total={list.totalItems}
                 onPress={() => handleListPress(list.id)}
               />
             ))

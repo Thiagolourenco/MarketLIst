@@ -3,6 +3,7 @@ import { useWeekPlanVM } from "@/src/features/meal-plans/view-model/useWeekPlanV
 import { MealCard, WeeklyPlanCard } from "@/src/shared/components";
 import { formatCreatedAt } from "@/src/shared/utils/format";
 import { differenceInCalendarDays } from "date-fns";
+import { useFocusEffect } from "@react-navigation/native";
 import { router } from "expo-router";
 import React, { useCallback, useMemo, useState } from "react";
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from "react-native";
@@ -20,10 +21,16 @@ type CreateListCategory = {
 };
 
 export function HomeScreenView() {
-  const { lists, createError, createList, isLoading: isListsLoading } = useHomeVM();
+  const { lists, createError, createList, refresh, isLoading: isListsLoading } = useHomeVM();
   const { plan, isLoading: isWeekLoading } = useWeekPlanVM();
   const [isBottomSheetVisible, setIsBottomSheetVisible] = useState(false);
   const isLoading = isListsLoading || isWeekLoading;
+
+  useFocusEffect(
+    useCallback(() => {
+      refresh();
+    }, [refresh]),
+  );
 
   const todayMeal = plan?.meals?.[0];
   const totalMeals = plan?.meals?.length ?? 7;
@@ -44,8 +51,8 @@ export function HomeScreenView() {
         title: l.name,
         subtitle: formatCreatedAt(l.createdAt),
         status: (l.status === "done" ? "done" : "active") as "active" | "done",
-        progress: 0,
-        total: 0,
+        progress: l.checkedItems,
+        total: l.totalItems,
       })),
     [lists],
   );

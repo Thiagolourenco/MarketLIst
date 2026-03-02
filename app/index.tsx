@@ -3,7 +3,6 @@ import { Redirect } from "expo-router";
 
 export default function Index() {
   const { session, isLoading } = useSession();
-
   if (isLoading) return null;
 
   return session ? (
