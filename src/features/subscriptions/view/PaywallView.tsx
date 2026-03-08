@@ -50,8 +50,8 @@ export function PaywallView() {
   const handleStartTrial = () => {
     // TODO: Implement subscription logic
     console.log("Starting trial with plan:", selectedPlan);
-    // Navigate to home after subscription
-    router.push("/(app)/home");
+    // After plan success → preferences setup, then home
+    router.replace("/(app)/preferences-setup");
   };
 
   return (

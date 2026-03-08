@@ -1,10 +1,13 @@
+import { LEGAL_URLS } from '@/src/core/lib/constants';
 import { useProfileVM } from '@/src/features/profile/view-model/useProfileVM';
 import { usePreferencesVM } from '@/src/features/profile/view-model/usePreferencesVM';
 import { ProfileView } from '@/src/features/profile/view';
 import { useAuthVM } from '@/src/features/auth/view-model/useAuthVM';
 import { useFocusEffect } from '@react-navigation/native';
+import Constants from 'expo-constants';
 import { router } from 'expo-router';
 import React, { useCallback, useRef } from 'react';
+import * as WebBrowser from 'expo-web-browser';
 
 export default function SettingsScreen() {
   const { signOut } = useAuthVM();
@@ -63,6 +66,16 @@ export default function SettingsScreen() {
     [setMealOfTheDayEnabled],
   );
 
+  const handlePrivacyPress = useCallback(() => {
+    WebBrowser.openBrowserAsync(LEGAL_URLS.PRIVACY_POLICY);
+  }, []);
+
+  const handleTermsPress = useCallback(() => {
+    WebBrowser.openBrowserAsync(LEGAL_URLS.TERMS_OF_SERVICE);
+  }, []);
+
+  const appVersion = Constants.expoConfig?.version ?? Constants.manifest?.version ?? '1.0.0';
+
   const preferencesForProfile = preferences.map((p) => ({
     label: p.label,
     color: p.color,
@@ -84,6 +97,9 @@ export default function SettingsScreen() {
       onUpgrade={handleUpgrade}
       onEditPreferences={handleEditPreferences}
       onMealHistory={handleMealHistory}
+      onPrivacyPress={handlePrivacyPress}
+      onTermsPress={handleTermsPress}
+      appVersion={appVersion}
     />
   );
 }

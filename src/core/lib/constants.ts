@@ -1,5 +1,11 @@
 export const APP_NAME = 'ListByMarket';
 
+/** URLs para links legais (Settings). Substitua pelos links reais quando tiver. */
+export const LEGAL_URLS = {
+  PRIVACY_POLICY: 'https://example.com/privacy',
+  TERMS_OF_SERVICE: 'https://example.com/terms',
+} as const;
+
 export const ROUTES = {
   AUTH: {
     ONBOARDING: '/(auth)/onboarding',

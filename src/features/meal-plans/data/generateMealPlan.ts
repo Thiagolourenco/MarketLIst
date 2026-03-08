@@ -82,15 +82,25 @@ export function validateMeals(meals: unknown): AiMeal[] {
 export async function callGeminiForMealPlan(
   listName: string,
   groceryText: string,
+  dietaryPreferences: string[] = [],
 ): Promise<{ startDate: string; endDate: string; meals: AiMeal[] }> {
   if (!GEMINI_API_KEY || GEMINI_API_KEY.trim() === "") {
     throw new Error("Configure EXPO_PUBLIC_GOOGLE_GEMINI_KEY no .env");
   }
 
+  const preferencesBlock =
+    dietaryPreferences.length > 0
+      ? `
+PREFERÊNCIAS ALIMENTARES DO USUÁRIO (obrigatório respeitar em todos os pratos):
+${dietaryPreferences.map((p) => `- ${p}`).join("\n")}
+Exemplos: se "Vegetariano" → nenhuma carne; se "Low Carb" → poucos carboidratos; se "Sem glúten" → sem trigo/cevada. Adapte as receitas a essas preferências mantendo o uso dos itens da lista.`
+      : "";
+
   const prompt = `
 Você é um chef que cria plano semanal de refeições em português do Brasil.
 
 REGRA PRINCIPAL: A lista de compras da semana DEFINE os pratos da semana. Use prioritariamente os itens da lista nos pratos; os pratos devem ser baseados nesses ingredientes.
+${preferencesBlock}
 
 Contexto:
 - Lista de compras: "${listName}"

@@ -182,10 +182,134 @@ export function useAuthVM() {
     await clearJwt();
   };
 
+  const requestPasswordReset = async (
+    email: string,
+  ): Promise<{ success: boolean; error?: string }> => {
+    setIsLoading(true);
+    setError(null);
+
+    try {
+      const normalizedEmail = email.trim().toLowerCase();
+
+      if (!normalizedEmail) {
+        const msg = "Email é obrigatório.";
+        setError(msg);
+        return { success: false, error: msg };
+      }
+      if (!isValidEmail(normalizedEmail)) {
+        const msg = "Email inválido.";
+        setError(msg);
+        return { success: false, error: msg };
+      }
+
+      const { error: sbError } = await supabase.auth.resetPasswordForEmail(
+        normalizedEmail,
+        {
+          redirectTo: undefined, // Supabase envia o email com link padrão de redefinição
+        },
+      );
+
+      if (sbError) throw sbError;
+      return { success: true };
+    } catch (err: unknown) {
+      const msg = normalizeErrorMessage(
+        err,
+        "Falha ao enviar email de redefinição.",
+      );
+      setError(msg);
+      return { success: false, error: msg };
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const verifyOtpRecovery = async (
+    email: string,
+    token: string,
+  ): Promise<{ success: boolean; error?: string }> => {
+    setIsLoading(true);
+    setError(null);
+
+    try {
+      const normalizedEmail = email.trim().toLowerCase();
+      const code = token.replace(/\D/g, "").trim();
+
+      if (!normalizedEmail) {
+        const msg = "Email é obrigatório.";
+        setError(msg);
+        return { success: false, error: msg };
+      }
+      if (code.length !== 8) {
+        const msg = "O código deve ter 8 dígitos.";
+        setError(msg);
+        return { success: false, error: msg };
+      }
+
+      const { data, error: sbError } = await supabase.auth.verifyOtp({
+        email: normalizedEmail,
+        token: code,
+        type: "recovery",
+      });
+
+      if (sbError) throw sbError;
+      const jwt = data.session?.access_token;
+      if (jwt) await saveJwt(jwt);
+      return { success: true };
+    } catch (err: unknown) {
+      const msg = normalizeErrorMessage(
+        err,
+        "Código inválido ou expirado. Solicite um novo código.",
+      );
+      setError(msg);
+      return { success: false, error: msg };
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const updatePassword = async (
+    newPassword: string,
+  ): Promise<{ success: boolean; error?: string }> => {
+    setIsLoading(true);
+    setError(null);
+
+    try {
+      if (!newPassword) {
+        const msg = "Nova senha é obrigatória.";
+        setError(msg);
+        return { success: false, error: msg };
+      }
+      if (newPassword.length < 6 || newPassword.length > 8) {
+        const msg = "Senha deve ter entre 6 e 8 caracteres.";
+        setError(msg);
+        return { success: false, error: msg };
+      }
+
+      const { error: sbError } = await supabase.auth.updateUser({
+        password: newPassword,
+      });
+
+      if (sbError) throw sbError;
+      return { success: true };
+    } catch (err: unknown) {
+      const msg = normalizeErrorMessage(
+        err,
+        "Falha ao atualizar a senha.",
+      );
+      setError(msg);
+      return { success: false, error: msg };
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   return {
     signIn,
     signUp,
     signOut,
+    requestPasswordReset,
+    verifyOtpRecovery,
+    updatePassword,
     isLoading,
     error,
   };

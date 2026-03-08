@@ -132,6 +132,11 @@ export function usePreferencesVM() {
     [preferences, persistPreferences],
   );
 
+  const savePreferences = useCallback(
+    (items: FoodPreferenceItem[]) => persistPreferences(items),
+    [persistPreferences],
+  );
+
   return {
     preferences,
     isLoading,
@@ -140,6 +145,7 @@ export function usePreferencesVM() {
     maxPreferences: MAX_PREFERENCES,
     addPreference,
     removePreference,
+    savePreferences,
     refresh: fetchPreferences,
   };
 }

@@ -1,21 +1,5 @@
-import { StyleSheet, View, Text } from 'react-native';
+import { ForgotPasswordView } from "@/features/auth/view";
 
 export default function ForgotPasswordScreen() {
-  return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Forgot Password</Text>
-    </View>
-  );
+  return <ForgotPasswordView />;
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  title: {
-    fontSize: 20,
-    fontWeight: 'bold',
-  },
-});

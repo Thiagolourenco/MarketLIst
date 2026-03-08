@@ -9,6 +9,7 @@ import {
 import { Image } from "expo-image";
 import React from "react";
 import {
+  Modal,
   ScrollView,
   StyleSheet,
   Text,
@@ -16,6 +17,9 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+
+/** Exibir o banner "Unlock Premium" em Settings. Ativar quando houver nova funcionalidade/assinatura para destacar. */
+const SHOW_UPGRADE_BANNER = false;
 
 export interface FoodPreference {
   label: string;
@@ -37,6 +41,9 @@ interface ProfileViewProps {
   onUpgrade?: () => void;
   onEditPreferences?: () => void;
   onMealHistory?: () => void;
+  onPrivacyPress?: () => void;
+  onTermsPress?: () => void;
+  appVersion?: string;
 }
 
 export function ProfileView({
@@ -53,7 +60,11 @@ export function ProfileView({
   onUpgrade,
   onEditPreferences,
   onMealHistory,
+  onPrivacyPress,
+  onTermsPress,
+  appVersion = "1.0.0",
 }: ProfileViewProps) {
+  const [mealOfTheDayModalVisible, setMealOfTheDayModalVisible] = React.useState(false);
 
   return (
     <View style={styles.container}>
@@ -92,7 +103,11 @@ export function ProfileView({
               </View>
             )}
             {!isLoading && (
-              <TouchableOpacity style={styles.cameraButton} activeOpacity={0.7}>
+              <TouchableOpacity
+                style={styles.cameraButton}
+                onPress={onEditProfile}
+                activeOpacity={0.7}
+              >
                 <CameraSmallIcon width={12} height={12} color="#6B7280" />
               </TouchableOpacity>
             )}
@@ -112,44 +127,42 @@ export function ProfileView({
           </View>
         </View>
 
-        {/* Subscription Section */}
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>SUBSCRIPTION</Text>
-          <View style={styles.subscriptionCard}>
-            {/* Decorative blob with blur effect - using multiple layers to simulate blur */}
-            <View style={styles.decorativeBlob}>
-              {/* Outer blur layer */}
-              <View style={styles.decorativeBlobOuter} />
-              {/* Middle blur layer */}
-              <View style={styles.decorativeBlobMiddle} />
-              {/* Inner core */}
-              <View style={styles.decorativeBlobInner} />
-            </View>
-            <View style={styles.subscriptionHeader}>
-              <Text style={styles.currentPlanText}>Current Plan</Text>
-              <View style={styles.planBadge}>
-                <Text style={styles.planBadgeText}>{currentPlan}</Text>
+        {/* Subscription / Upgrade banner – exibido apenas quando SHOW_UPGRADE_BANNER = true */}
+        {SHOW_UPGRADE_BANNER && (
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>SUBSCRIPTION</Text>
+            <View style={styles.subscriptionCard}>
+              <View style={styles.decorativeBlob}>
+                <View style={styles.decorativeBlobOuter} />
+                <View style={styles.decorativeBlobMiddle} />
+                <View style={styles.decorativeBlobInner} />
               </View>
-            </View>
-            <Text style={styles.premiumTitle}>Unlock Premium</Text>
-            <View style={styles.featuresList}>
-              <View style={styles.featureItem}>
-                <CheckGreenIcon width={14} height={14} color="#22C55E" />
-                <Text style={styles.featureText}>Unlimited Meal Plans</Text>
+              <View style={styles.subscriptionHeader}>
+                <Text style={styles.currentPlanText}>Current Plan</Text>
+                <View style={styles.planBadge}>
+                  <Text style={styles.planBadgeText}>{currentPlan}</Text>
+                </View>
               </View>
-              <View style={styles.featureItem}>
-                <CheckGreenIcon width={14} height={14} color="#22C55E" />
-                <Text style={styles.featureText}>AI Recipe Generation</Text>
+              <Text style={styles.premiumTitle}>Unlock Premium</Text>
+              <View style={styles.featuresList}>
+                <View style={styles.featureItem}>
+                  <CheckGreenIcon width={14} height={14} color="#22C55E" />
+                  <Text style={styles.featureText}>Unlimited Meal Plans</Text>
+                </View>
+                <View style={styles.featureItem}>
+                  <CheckGreenIcon width={14} height={14} color="#22C55E" />
+                  <Text style={styles.featureText}>AI Recipe Generation</Text>
+                </View>
               </View>
+              <Button
+                title="Upgrade to Pro"
+                onPress={() => onUpgrade?.()}
+                variant="primary"
+                style={styles.upgradeButton}
+              />
             </View>
-            <Button
-              title="Upgrade to Pro"
-              onPress={() => onUpgrade?.()}
-              variant="primary"
-              style={styles.upgradeButton}
-            />
           </View>
-        </View>
+        )}
 
         {/* Food Preferences Section */}
         <View style={styles.section}>
@@ -206,7 +219,16 @@ export function ProfileView({
                 <NotificationIcon width={16} height={16} color="#EAB308" />
               </View>
               <View style={styles.settingContent}>
-                <Text style={styles.settingText}>Meal of the Day</Text>
+                <View style={styles.settingTitleRow}>
+                  <Text style={styles.settingText}>Meal of the Day</Text>
+                  <TouchableOpacity
+                    hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                    onPress={() => setMealOfTheDayModalVisible(true)}
+                    style={styles.infoButton}
+                  >
+                    <Text style={styles.infoButtonText}>i</Text>
+                  </TouchableOpacity>
+                </View>
                 <Text style={styles.settingSubtext}>
                   Daily notification at 5 PM
                 </Text>
@@ -222,17 +244,52 @@ export function ProfileView({
         {/* Footer */}
         <View style={styles.footer}>
           <View style={styles.footerLinks}>
-            <TouchableOpacity activeOpacity={0.7}>
+            <TouchableOpacity onPress={onPrivacyPress} activeOpacity={0.7}>
               <Text style={styles.footerLink}>Privacy Policy</Text>
             </TouchableOpacity>
             <Text style={styles.footerSeparator}> and </Text>
-            <TouchableOpacity activeOpacity={0.7}>
+            <TouchableOpacity onPress={onTermsPress} activeOpacity={0.7}>
               <Text style={styles.footerLink}>Terms of Service</Text>
             </TouchableOpacity>
           </View>
-          <Text style={styles.versionText}>Version 1.0.2 (Build 45)</Text>
+          <Text style={styles.versionText}>Version {appVersion}</Text>
         </View>
       </ScrollView>
+
+      {/* Modal explicativo: Meal of the Day */}
+      <Modal
+        visible={mealOfTheDayModalVisible}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setMealOfTheDayModalVisible(false)}
+      >
+        <TouchableOpacity
+          style={styles.modalOverlay}
+          activeOpacity={1}
+          onPress={() => setMealOfTheDayModalVisible(false)}
+        >
+          <View style={styles.modalContent}>
+            <TouchableOpacity
+              activeOpacity={1}
+              onPress={(e) => e.stopPropagation()}
+              style={styles.modalCard}
+            >
+              <Text style={styles.modalTitle}>Meal of the Day</Text>
+              <Text style={styles.modalBody}>
+                Quando ativado, você recebe uma notificação diária às 17h lembrando de conferir sua refeição do dia.
+                {"\n\n"}
+                Ao tocar na notificação, o app abre seu plano da semana, onde você vê a refeição sugerida para hoje. O plano é gerado a partir da sua lista de compras (em Home ou em Listas); esta opção só agenda o lembrete para você não esquecer de consultar o plano.
+              </Text>
+              <Button
+                title="Entendi"
+                onPress={() => setMealOfTheDayModalVisible(false)}
+                variant="primary"
+                style={styles.modalButton}
+              />
+            </TouchableOpacity>
+          </View>
+        </TouchableOpacity>
+      </Modal>
     </View>
   );
 }
@@ -606,6 +663,25 @@ const styles = StyleSheet.create({
     flex: 1,
     gap: 4,
   },
+  settingTitleRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+  },
+  infoButton: {
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    backgroundColor: "#E5E7EB",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  infoButtonText: {
+    fontFamily: "Nimbus Sans",
+    fontSize: 12,
+    fontWeight: "700",
+    color: "#6B7280",
+  },
   settingText: {
     fontFamily: "Nimbus Sans",
     fontStyle: "normal",
@@ -657,6 +733,39 @@ const styles = StyleSheet.create({
     fontWeight: "400",
     fontSize: 12,
     lineHeight: 16,
-    color: "#D1D5DB",
+    color: "#9CA3AF",
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: "rgba(0,0,0,0.5)",
+    justifyContent: "center",
+    alignItems: "center",
+    padding: 24,
+  },
+  modalContent: {
+    width: "100%",
+    maxWidth: 360,
+  },
+  modalCard: {
+    backgroundColor: "#FFFFFF",
+    borderRadius: 16,
+    padding: 24,
+  },
+  modalTitle: {
+    fontFamily: "Nimbus Sans",
+    fontSize: 20,
+    fontWeight: "700",
+    color: "#1F2937",
+    marginBottom: 12,
+  },
+  modalBody: {
+    fontFamily: "Liberation Sans",
+    fontSize: 15,
+    lineHeight: 22,
+    color: "#4B5563",
+    marginBottom: 24,
+  },
+  modalButton: {
+    alignSelf: "stretch",
   },
 });

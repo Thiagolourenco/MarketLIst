@@ -20,6 +20,10 @@ export default function AppLayout() {
             presentation: "card",
           }}
         />
+        <Stack.Screen
+          name="preferences-setup"
+          options={{ headerShown: false }}
+        />
         <Stack.Screen name="settings" />
       </Stack>
     </AppScreenWrapper>

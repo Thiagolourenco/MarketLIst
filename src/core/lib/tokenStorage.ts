@@ -10,6 +10,7 @@ type AsyncStorageLike = {
 };
 
 const JWT_KEY = "auth.jwt";
+const PENDING_PREFS_KEY = "onboarding.pending_preferences";
 
 let storage: AsyncStorageLike | undefined;
 try {
@@ -31,4 +32,26 @@ export async function getJwt() {
 export async function clearJwt() {
   if (!storage) return;
   await storage.removeItem(JWT_KEY);
+}
+
+export async function savePendingPreferences(ids: string[]): Promise<void> {
+  if (!storage) return;
+  await storage.setItem(PENDING_PREFS_KEY, JSON.stringify(ids));
+}
+
+export async function getPendingPreferences(): Promise<string[] | null> {
+  if (!storage) return null;
+  try {
+    const raw = await storage.getItem(PENDING_PREFS_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function clearPendingPreferences(): Promise<void> {
+  if (!storage) return;
+  await storage.removeItem(PENDING_PREFS_KEY);
 }

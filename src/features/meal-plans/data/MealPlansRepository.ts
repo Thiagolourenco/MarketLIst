@@ -65,9 +65,25 @@ export class MealPlansRepository {
       )
       .join("\n");
 
+    const { data: profile } = await supabase
+      .from("user_profiles")
+      .select("preferences")
+      .eq("id", userId)
+      .maybeSingle();
+    const prefs = (profile?.preferences ?? {}) as Record<string, unknown>;
+    const dietaryTags = Array.isArray(prefs.dietary_tags) ? prefs.dietary_tags : [];
+    const dietaryLabels = dietaryTags
+      .filter(
+        (t): t is { label?: string } =>
+          t != null && typeof t === "object" && "label" in t,
+      )
+      .map((t) => String(t.label ?? "").trim())
+      .filter(Boolean);
+
     const { startDate, endDate, meals } = await callGeminiForMealPlan(
       details.name,
       groceryText,
+      dietaryLabels,
     );
     const missingImagePrompt = meals.filter((m) => !m.imagePrompt?.trim()).length;
     console.log("[MealPlansRepo.generateFromList] AI response", {

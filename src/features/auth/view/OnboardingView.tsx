@@ -77,28 +77,25 @@ export function OnboardingView() {
   const [currentIndex, setCurrentIndex] = useState(0);
   const scrollViewRef = useRef<ScrollView>(null);
   
-  // Animation values for last slide
   const quoteBoxOpacity = useSharedValue(0);
   const quoteBoxScale = useSharedValue(0.8);
   const buttonOpacity = useSharedValue(0);
   const buttonTranslateY = useSharedValue(20);
+  
+  const QUOTE_SLIDE_INDEX = 2;
+  const LAST_SLIDE_INDEX = onboardingSlides.length - 1;
 
   const handleScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
     const offsetX = event.nativeEvent.contentOffset.x;
     const index = Math.round(offsetX / SCREEN_WIDTH);
     setCurrentIndex(index);
     
-    // Trigger animation when reaching the last slide
-    if (index === onboardingSlides.length - 1) {
-      // Animate quote box - faster
+    if (index === QUOTE_SLIDE_INDEX) {
       quoteBoxOpacity.value = withDelay(100, withTiming(1, { duration: 300 }));
       quoteBoxScale.value = withDelay(100, withSpring(1, { damping: 15, stiffness: 150 }));
-      
-      // Animate button - faster
       buttonOpacity.value = withDelay(200, withTiming(1, { duration: 300 }));
       buttonTranslateY.value = withDelay(200, withSpring(0, { damping: 15, stiffness: 150 }));
     } else {
-      // Reset animations when leaving last slide
       quoteBoxOpacity.value = 0;
       quoteBoxScale.value = 0.8;
       buttonOpacity.value = 0;
@@ -107,8 +104,7 @@ export function OnboardingView() {
   };
   
   useEffect(() => {
-    // Animate on initial mount if already on last slide
-    if (currentIndex === onboardingSlides.length - 1) {
+    if (currentIndex === QUOTE_SLIDE_INDEX) {
       quoteBoxOpacity.value = withDelay(100, withTiming(1, { duration: 300 }));
       quoteBoxScale.value = withDelay(100, withSpring(1, { damping: 15, stiffness: 150 }));
       buttonOpacity.value = withDelay(200, withTiming(1, { duration: 300 }));
@@ -134,13 +130,11 @@ export function OnboardingView() {
       });
       setCurrentIndex(nextIndex);
     } else {
-      // Após última parte do onboarding → tela de planos (pagamento obrigatório para acessar o app)
       goToPaywallOrSignIn();
     }
   };
 
   const handleSkip = () => {
-    // Skip também leva aos planos; acesso ao app só após pagamento inicial
     goToPaywallOrSignIn();
   };
 
@@ -158,7 +152,7 @@ export function OnboardingView() {
         scrollEventThrottle={16}
         style={styles.scrollView}
       >
-        {onboardingSlides.map((slide) => (
+        {onboardingSlides.map((slide, slideIndex) => (
           <View key={slide.id} style={styles.slideContainer}>
             {/* Image Area */}
             <View style={styles.imageArea}>
@@ -186,32 +180,28 @@ export function OnboardingView() {
 
             {/* Content Area */}
             <View style={styles.contentArea}>
-              {/* Badge */}
               {slide.badge && (
                 <View style={styles.badgeContainer}>
                   <Badge text={slide.badge} />
                 </View>
               )}
 
-              {/* Title */}
               <View style={styles.titleContainer}>
                 <Typography variant="title">{slide.title}</Typography>
               </View>
 
-              {/* Description */}
               <View style={styles.descriptionContainer}>
                 <Typography variant="description">
                   {slide.description}
                 </Typography>
               </View>
 
-              {/* Quote Box (for screen 3) */}
               {slide.quote && (
                 <View style={styles.quoteContainer}>
                   <Animated.View
                     style={[
                       styles.quoteBox,
-                      currentIndex === onboardingSlides.length - 1 && {
+                      slideIndex === 2 && {
                         opacity: quoteBoxOpacity,
                         transform: [{ scale: quoteBoxScale }],
                       },
@@ -231,29 +221,21 @@ export function OnboardingView() {
 
       {/* Fixed Bottom Section */}
       <View style={styles.bottomSection}>
-        {/* Indicators */}
-
-        {/* Buttons */}
         <View style={styles.buttonsContainer}>
           <Animated.View
             style={[
               styles.buttonWrapper,
               {
-                marginBottom:
-                  currentIndex === onboardingSlides.length - 1 ? 32 : 0,
+                marginBottom: currentIndex === LAST_SLIDE_INDEX ? 32 : 0,
               },
-              currentIndex === onboardingSlides.length - 1 && {
+              currentIndex === QUOTE_SLIDE_INDEX && {
                 opacity: buttonOpacity,
                 transform: [{ translateY: buttonTranslateY }],
               },
             ]}
           >
             <Button
-              title={
-                currentIndex === onboardingSlides.length - 1
-                  ? "Get Started"
-                  : "Continue"
-              }
+              title={currentIndex === LAST_SLIDE_INDEX ? "Get Started" : "Continue"}
               onPress={handleContinue}
               variant="primary"
             />
