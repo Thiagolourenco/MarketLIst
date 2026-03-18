@@ -1,5 +1,6 @@
 import { supabase } from "@/core/lib/supabase";
 import { clearJwt, saveJwt } from "@/core/lib/tokenStorage";
+import { logoutRevenueCat } from "@/src/features/subscriptions/data/revenueCatService";
 import { useState } from "react";
 
 function isValidEmail(value: string) {
@@ -180,6 +181,7 @@ export function useAuthVM() {
   const signOut = async () => {
     await supabase.auth.signOut();
     await clearJwt();
+    logoutRevenueCat().catch(() => {});
   };
 
   const requestPasswordReset = async (

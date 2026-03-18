@@ -1,4 +1,5 @@
 import { useSession } from "@/core/hooks/useSession";
+import { logPlanGenerated } from "@/src/core/analytics";
 import { useCallback, useState } from "react";
 import { MealPlansRepository } from "../data/MealPlansRepository";
 
@@ -28,6 +29,7 @@ export function useGeneratePlanVM() {
           runId,
           weekPlanId: result.weekPlanId,
         });
+        logPlanGenerated(listId);
         return result.weekPlanId;
       } catch (err: unknown) {
         console.log("[useGeneratePlanVM] error", { runId, err });

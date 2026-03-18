@@ -6,17 +6,36 @@ import {
   InfinityIcon,
   SmartKitchenIcon,
 } from "@/src/core/ui/icons";
+import { useToast } from "@/core/context/ToastContext";
+import { logPaywallView, logSubscriptionStart } from "@/src/core/analytics";
+import { LEGAL_URLS } from "@/src/core/lib/constants";
+import { openBrowserAsync } from "expo-web-browser";
 import { router } from "expo-router";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
+  ActivityIndicator,
   KeyboardAvoidingView,
+  Modal,
   Platform,
   ScrollView,
   StyleSheet,
+  Text,
   TouchableOpacity,
   View,
 } from "react-native";
+import Animated, {
+  useSharedValue,
+  useAnimatedStyle,
+  withSpring,
+  withSequence,
+  withTiming,
+  withDelay,
+} from "react-native-reanimated";
 import { PlanCard } from "../components";
+import { DISPLAY_ANNUAL_DISCOUNT, getDisplayPriceBRL } from "../utils/displayPricesBRL";
+import { usePaywallVM } from "../view-model/usePaywallVM";
+
+const SUCCESS_DELAY_MS = 2200;
 
 interface FeatureItem {
   icon: React.ReactNode;
@@ -24,38 +43,116 @@ interface FeatureItem {
 }
 
 const features: FeatureItem[] = [
-  {
-    icon: <InfinityIcon />,
-    text: "Unlimited AI Meal Plans",
-  },
-  {
-    icon: <FilterIcon />,
-    text: "Advanced Recipe Filters",
-  },
-  {
-    icon: <CameraIcon />,
-    text: "Scan Ingredients from Your Pantry",
-  },
-  {
-    icon: <BookmarkIcon />,
-    text: "Save Favorite Recipes",
-  },
+  { icon: <InfinityIcon />, text: "Unlimited AI Meal Plans" },
+  { icon: <FilterIcon />, text: "Advanced Recipe Filters" },
+  { icon: <CameraIcon />, text: "Scan Ingredients from Your Pantry" },
+  { icon: <BookmarkIcon />, text: "Save Favorite Recipes" },
 ];
 
 export function PaywallView() {
-  const [selectedPlan, setSelectedPlan] = useState<"annual" | "monthly">(
-    "annual",
-  );
+  const toast = useToast();
+  const {
+    offeringPackages,
+    selectedPlan,
+    setSelectedPlan,
+    isLoadingOfferings,
+    isPurchasing,
+    purchaseError,
+    purchase,
+    restore,
+    hasOfferings,
+  } = usePaywallVM();
 
-  const handleStartTrial = () => {
-    // TODO: Implement subscription logic
-    console.log("Starting trial with plan:", selectedPlan);
-    // After plan success → preferences setup, then home
+  const handleSelectPlan = (plan: "annual" | "monthly") => {
+    console.log("[Paywall] Plano selecionado:", plan);
+    setSelectedPlan(plan);
+  };
+
+  const [showSuccess, setShowSuccess] = useState(false);
+  const successScale = useSharedValue(0);
+  const successOpacity = useSharedValue(0);
+  const checkOpacity = useSharedValue(0);
+
+  useEffect(() => {
+    if (!showSuccess) return;
+    successScale.value = withSequence(
+      withSpring(1, { damping: 12, stiffness: 120 }),
+      withDelay(200, withSpring(1.08, { damping: 10, stiffness: 100 })),
+      withSpring(1),
+    );
+    successOpacity.value = withTiming(1, { duration: 300 });
+    checkOpacity.value = withDelay(400, withTiming(1, { duration: 400 }));
+  }, [showSuccess, successScale, successOpacity, checkOpacity]);
+
+  const goToPreferencesSetup = () => {
+    setShowSuccess(false);
     router.replace("/(app)/preferences-setup");
   };
 
+  useEffect(() => {
+    if (!showSuccess) return;
+    const t = setTimeout(goToPreferencesSetup, SUCCESS_DELAY_MS);
+    return () => clearTimeout(t);
+  }, [showSuccess]);
+
+  const animatedCardStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: successScale.value }],
+    opacity: successOpacity.value,
+  }));
+  const animatedCheckStyle = useAnimatedStyle(() => ({ opacity: checkOpacity.value }));
+
+  useEffect(() => {
+    logPaywallView();
+  }, []);
+
+  const handleStartTrial = async () => {
+    console.log("[Paywall] CTA pressionado. hasOfferings:", hasOfferings, "selectedPlan:", selectedPlan);
+    if (hasOfferings) {
+      const success = await purchase();
+      console.log("[Paywall] Resultado da compra:", success);
+      if (success) {
+        logSubscriptionStart(selectedPlan);
+        toast.success("Plano assinado com sucesso!");
+        setShowSuccess(true);
+        return;
+      }
+      return;
+    }
+    router.replace("/(app)/preferences-setup");
+  };
+
+  const handleRestore = async () => {
+    console.log("[Paywall] Restaurar compras pressionado.");
+    const success = await restore();
+    console.log("[Paywall] Resultado do restore:", success);
+    if (success) {
+      toast.success("Assinatura restaurada com sucesso!");
+      setShowSuccess(true);
+    }
+  };
+
+  const openPrivacy = () => openBrowserAsync(LEGAL_URLS.PRIVACY_POLICY);
+  const openTerms = () => openBrowserAsync(LEGAL_URLS.TERMS_OF_SERVICE);
+
   return (
-    <KeyboardAvoidingView
+    <>
+      <Modal visible={showSuccess} transparent animationType="none" statusBarTranslucent>
+        <View style={styles.successOverlay}>
+          <Animated.View style={[styles.successCard, animatedCardStyle]}>
+            <Animated.View style={[styles.successCheckWrap, animatedCheckStyle]}>
+              <Text style={styles.successEmoji}>✓</Text>
+            </Animated.View>
+            <Text style={styles.successTitle}>Obrigado por assinar!</Text>
+            <Text style={styles.successSubtitle}>Bem-vindo ao Pro 🎉</Text>
+            <Text style={styles.successMessage}>
+              Agora vamos configurar suas preferências alimentares para personalizar suas receitas.
+            </Text>
+            <Text style={styles.successHint}>Redirecionando…</Text>
+          </Animated.View>
+        </View>
+      </Modal>
+
+      <KeyboardAvoidingView
       behavior={Platform.OS === "ios" ? "padding" : "height"}
       style={styles.container}
     >
@@ -94,43 +191,84 @@ export function PaywallView() {
 
           {/* Pricing Plans */}
           <View style={styles.plansContainer}>
-            <PlanCard
-              title="Annual Plan"
-              price="R$89,99"
-              period="year"
-              discount="Save 50%"
-              isSelected={selectedPlan === "annual"}
-              showMostPopular={true}
-              onPress={() => setSelectedPlan("annual")}
-            />
-            <PlanCard
-              title="Monthly Plan"
-              price="R$9.99"
-              period="month"
-              isSelected={selectedPlan === "monthly"}
-              onPress={() => setSelectedPlan("monthly")}
-            />
+            {isLoadingOfferings ? (
+              <View style={styles.plansLoading}>
+                <ActivityIndicator size="small" color="#34C759" />
+                <Text style={styles.plansLoadingText}>Carregando planos…</Text>
+              </View>
+            ) : hasOfferings && offeringPackages.length > 0 ? (
+              offeringPackages.map((opt) => (
+                <View key={opt.identifier}>
+                  <PlanCard
+                    title={opt.title}
+                    price={opt.price}
+                    period={opt.period}
+                    discount={opt.discount}
+                    isSelected={selectedPlan === opt.plan}
+                    showMostPopular={opt.plan === "annual"}
+                    onPress={() => handleSelectPlan(opt.plan)}
+                  />
+                </View>
+              ))
+            ) : (
+              <>
+                <PlanCard
+                  title="Annual Plan"
+                  price={getDisplayPriceBRL("annual")}
+                  period="year"
+                  discount={DISPLAY_ANNUAL_DISCOUNT}
+                  isSelected={selectedPlan === "annual"}
+                  showMostPopular={true}
+                  onPress={() => handleSelectPlan("annual")}
+                />
+                <PlanCard
+                  title="Monthly Plan"
+                  price={getDisplayPriceBRL("monthly")}
+                  period="month"
+                  isSelected={selectedPlan === "monthly"}
+                  onPress={() => handleSelectPlan("monthly")}
+                />
+              </>
+            )}
           </View>
+
+          {purchaseError ? (
+            <View style={styles.errorBox}>
+              <Text style={styles.errorText}>{purchaseError}</Text>
+            </View>
+          ) : null}
 
           {/* CTA Button */}
           <Button
-            title="Start My 7-Day Free Trial"
+            title={hasOfferings ? "Start My 7-Day Free Trial" : "Continuar"}
             onPress={handleStartTrial}
             variant="cta"
             style={styles.ctaButton}
+            disabled={isPurchasing}
           />
+
+          {hasOfferings ? (
+            <TouchableOpacity
+              style={styles.restoreButton}
+              onPress={handleRestore}
+              disabled={isPurchasing}
+              activeOpacity={0.7}
+            >
+              <Typography style={styles.restoreText}>Restaurar compras</Typography>
+            </TouchableOpacity>
+          ) : null}
 
           {/* Footer Legal Links */}
           <View style={styles.footer}>
             <Typography style={styles.footerText}>
-              7 days free, then R$89,99/year. Cancel anytime.
+              7 dias grátis, depois R$ 69,90/ano. Cancele quando quiser.
             </Typography>
             <View style={styles.legalLinks}>
-              <TouchableOpacity activeOpacity={0.7}>
+              <TouchableOpacity onPress={openTerms} activeOpacity={0.7}>
                 <Typography style={styles.legalLink}>Terms</Typography>
               </TouchableOpacity>
               <Typography style={styles.legalSeparator}> & </Typography>
-              <TouchableOpacity activeOpacity={0.7}>
+              <TouchableOpacity onPress={openPrivacy} activeOpacity={0.7}>
                 <Typography style={styles.legalLink}>Privacy Policy</Typography>
               </TouchableOpacity>
               <Typography style={styles.legalSeparator}>.</Typography>
@@ -139,6 +277,7 @@ export function PaywallView() {
         </View>
       </ScrollView>
     </KeyboardAvoidingView>
+    </>
   );
 }
 
@@ -216,13 +355,45 @@ const styles = StyleSheet.create({
     color: "#1C1C1E",
   },
   plansContainer: {
-    // width: "100%",
     marginTop: 32,
     marginBottom: 24,
   },
-  ctaButton: {
-    // width: 345,
+  plansLoading: {
+    alignItems: "center",
+    justifyContent: "center",
+    paddingVertical: 24,
+    gap: 8,
+  },
+  plansLoadingText: {
+    fontFamily: "Inter",
+    fontSize: 14,
+    color: "#8A8A8E",
+  },
+  errorBox: {
     marginBottom: 16,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    backgroundColor: "#FEE2E2",
+    borderRadius: 12,
+  },
+  errorText: {
+    fontFamily: "Inter",
+    fontSize: 14,
+    color: "#DC2626",
+    textAlign: "center",
+  },
+  ctaButton: {
+    marginBottom: 16,
+  },
+  restoreButton: {
+    marginBottom: 8,
+    alignItems: "center",
+  },
+  restoreText: {
+    fontFamily: "Inter",
+    fontSize: 14,
+    color: "#8A8A8E",
+    textDecorationLine: "underline",
   },
   footer: {
     // width: 345,
@@ -258,5 +429,72 @@ const styles = StyleSheet.create({
     fontSize: 14,
     lineHeight: 20,
     color: "#1C1C1E",
+  },
+  successOverlay: {
+    flex: 1,
+    backgroundColor: "rgba(0,0,0,0.5)",
+    justifyContent: "center",
+    alignItems: "center",
+    padding: 24,
+  },
+  successCard: {
+    backgroundColor: "#FFFFFF",
+    borderRadius: 24,
+    paddingVertical: 40,
+    paddingHorizontal: 32,
+    alignItems: "center",
+    minWidth: 280,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.2,
+    shadowRadius: 16,
+    elevation: 8,
+  },
+  successCheckWrap: {
+    width: 80,
+    height: 80,
+    borderRadius: 40,
+    backgroundColor: "#D1FAE5",
+    justifyContent: "center",
+    alignItems: "center",
+    marginBottom: 24,
+  },
+  successEmoji: {
+    fontSize: 44,
+    color: "#059669",
+    fontWeight: "700",
+  },
+  successTitle: {
+    fontFamily: "Inter",
+    fontWeight: "700",
+    fontSize: 24,
+    color: "#1C1C1E",
+    marginBottom: 8,
+    textAlign: "center",
+  },
+  successSubtitle: {
+    fontFamily: "Inter",
+    fontWeight: "500",
+    fontSize: 18,
+    color: "#34C759",
+    marginBottom: 12,
+    textAlign: "center",
+  },
+  successMessage: {
+    fontFamily: "Inter",
+    fontWeight: "400",
+    fontSize: 15,
+    color: "#6B7280",
+    textAlign: "center",
+    lineHeight: 22,
+    paddingHorizontal: 8,
+    marginBottom: 16,
+  },
+  successHint: {
+    fontFamily: "Inter",
+    fontWeight: "400",
+    fontSize: 14,
+    color: "#8A8A8E",
+    textAlign: "center",
   },
 });

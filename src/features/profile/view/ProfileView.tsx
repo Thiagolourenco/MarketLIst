@@ -41,6 +41,7 @@ interface ProfileViewProps {
   onUpgrade?: () => void;
   onEditPreferences?: () => void;
   onMealHistory?: () => void;
+  onManageSubscription?: () => void;
   onPrivacyPress?: () => void;
   onTermsPress?: () => void;
   appVersion?: string;
@@ -60,6 +61,7 @@ export function ProfileView({
   onUpgrade,
   onEditPreferences,
   onMealHistory,
+  onManageSubscription,
   onPrivacyPress,
   onTermsPress,
   appVersion = "1.0.0",
@@ -212,6 +214,21 @@ export function ProfileView({
               <Text style={styles.settingText}>Meal History</Text>
               <ChevronRightIcon width={16} height={16} color="#D1D5DB" />
             </TouchableOpacity>
+
+            {/* Gerenciar assinatura (RevenueCat Customer Center) */}
+            {onManageSubscription && (
+              <TouchableOpacity
+                style={styles.settingItem}
+                onPress={onManageSubscription}
+                activeOpacity={0.7}
+              >
+                <View style={styles.historyIconContainer}>
+                  <CheckGreenIcon width={16} height={16} color="#22C55E" />
+                </View>
+                <Text style={styles.settingText}>Gerenciar assinatura</Text>
+                <ChevronRightIcon width={16} height={16} color="#D1D5DB" />
+              </TouchableOpacity>
+            )}
 
             {/* Meal of the Day */}
             <View style={[styles.settingItem, styles.settingItemLast]}>

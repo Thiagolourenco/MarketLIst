@@ -1,4 +1,5 @@
 import { useToast } from "@/core/context/ToastContext";
+import { logSignUp } from "@/src/core/analytics";
 import { Button, Input, Typography } from "@/core/ui";
 import {
   AppleIcon,
@@ -43,6 +44,7 @@ export function SignUpView() {
       setLocalError(null);
       const result = await signUp(name, email, password);
       if (result.success) {
+        logSignUp("email");
         toast.success("Conta criada com sucesso!");
         setTimeout(() => router.replace("/(auth)/onboarding"), 700);
       } else if (result.error) {

@@ -59,6 +59,10 @@ export default function SettingsScreen() {
     router.push('/(app)/settings/meal-history');
   };
 
+  const handleManageSubscription = useCallback(() => {
+    router.push('/(app)/settings/manage-subscription');
+  }, []);
+
   const handleMealOfTheDayChange = useCallback(
     (enabled: boolean) => {
       setMealOfTheDayEnabled(enabled);
@@ -97,6 +101,7 @@ export default function SettingsScreen() {
       onUpgrade={handleUpgrade}
       onEditPreferences={handleEditPreferences}
       onMealHistory={handleMealHistory}
+      onManageSubscription={handleManageSubscription}
       onPrivacyPress={handlePrivacyPress}
       onTermsPress={handleTermsPress}
       appVersion={appVersion}

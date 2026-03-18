@@ -94,19 +94,25 @@ export class MealPlansRepository {
       endDate,
     });
 
-    const { data: planRow, error: planError } = await supabase
-      .from("week_plans")
-      .insert({
-        user_id: userId,
-        source_list_id: listId,
-        start_date: startDate,
-        end_date: endDate,
-        status: "generated",
-      })
-      .select("id")
-      .single();
+    let planRow: { id: string } | null = null;
 
-    if (planError || !planRow) throw planError ?? new Error("Erro ao salvar plano");
+    try {
+      const planResult = await supabase
+        .from("week_plans")
+        .insert({
+          user_id: userId,
+          source_list_id: listId,
+          start_date: startDate,
+          end_date: endDate,
+          status: "generated",
+        })
+        .select("id")
+        .single();
+
+      if (planResult.error || !planResult.data) {
+        throw planResult.error ?? new Error("Erro ao salvar plano");
+      }
+      planRow = planResult.data;
 
     for (let idx = 0; idx < meals.length; idx++) {
       const meal = meals[idx];
@@ -281,6 +287,14 @@ export class MealPlansRepository {
       weekPlanId: planRow.id,
     });
     return { weekPlanId: planRow.id };
+    } catch (err) {
+      if (planRow?.id) {
+        console.log("[MealPlansRepo.generateFromList] rollback", { runId, weekPlanId: planRow.id });
+        await supabase.from("plan_meals").delete().eq("plan_id", planRow.id);
+        await supabase.from("week_plans").delete().eq("id", planRow.id);
+      }
+      throw err;
+    }
   }
 
   async getById(id: string): Promise<WeekPlan> {

@@ -1,7 +1,63 @@
+import {
+  initFirebaseAnalytics,
+  setAnalyticsImplementation,
+  setUserId,
+} from "@/src/core/analytics";
 import { AppScreenWrapper } from "@/src/core/ui/AppScreenWrapper";
-import { Stack } from "expo-router";
+import { useSession } from "@/core/hooks/useSession";
+import { configureRevenueCat, identifyRevenueCatUser } from "@/src/features/subscriptions/data/revenueCatService";
+import { Stack, router } from "expo-router";
+import * as SplashScreen from "expo-splash-screen";
+import { useEffect, useRef } from "react";
+import { ActivityIndicator, View } from "react-native";
 
 export default function AppLayout() {
+  const { session, isLoading: isSessionLoading } = useSession();
+  const didConfigure = useRef(false);
+  const didInitAnalytics = useRef(false);
+
+  useEffect(() => {
+    if (didInitAnalytics.current) return;
+    didInitAnalytics.current = true;
+    initFirebaseAnalytics().then((impl) => {
+      if (impl) setAnalyticsImplementation(impl);
+    });
+  }, []);
+
+  useEffect(() => {
+    if (isSessionLoading) return;
+    if (!session?.user?.id) {
+      router.replace("/(auth)/sign-in");
+      return;
+    }
+  }, [isSessionLoading, session?.user?.id]);
+
+  useEffect(() => {
+    if (!session?.user?.id) return;
+    setUserId(session.user.id);
+    (async () => {
+      if (!didConfigure.current) {
+        didConfigure.current = true;
+        await configureRevenueCat();
+      }
+      await identifyRevenueCatUser(session.user.id);
+    })();
+  }, [session?.user?.id]);
+
+  useEffect(() => {
+    if (!isSessionLoading && session?.user?.id) {
+      SplashScreen.hideAsync();
+    }
+  }, [isSessionLoading, session?.user?.id]);
+
+  if (isSessionLoading || !session?.user?.id) {
+    return (
+      <View style={{ flex: 1, justifyContent: "center", alignItems: "center", backgroundColor: "#FAFAF9" }}>
+        <ActivityIndicator size="large" color="#34C759" />
+      </View>
+    );
+  }
+
   return (
     <AppScreenWrapper>
       <Stack

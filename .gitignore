@@ -41,3 +41,7 @@ app-example
 # generated native folders
 /ios
 /android
+
+# Firebase config (chaves/identificadores do projeto)
+firebase-config/google-services.json
+firebase-config/GoogleService-Info.plist

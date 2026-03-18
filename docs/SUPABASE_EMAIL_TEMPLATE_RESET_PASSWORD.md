@@ -22,29 +22,47 @@ Redefinir sua senha – código de verificação
 Substitua todo o conteúdo do Body por este HTML (template melhorado, em português):
 
 ```html
-<table width="100%" cellpadding="0" cellspacing="0" style="max-width: 480px; margin: 0 auto; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; font-size: 16px; line-height: 1.5; color: #374151;">
+<table
+  width="100%"
+  cellpadding="0"
+  cellspacing="0"
+  style="max-width: 480px; margin: 0 auto; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; font-size: 16px; line-height: 1.5; color: #374151;"
+>
   <tr>
     <td style="padding: 32px 24px;">
-      <h1 style="margin: 0 0 8px 0; font-size: 22px; font-weight: 700; color: #111827;">
+      <h1
+        style="margin: 0 0 8px 0; font-size: 22px; font-weight: 700; color: #111827;"
+      >
         Redefinir senha
       </h1>
       <p style="margin: 0 0 24px 0; color: #6B7280;">
-        Você solicitou a redefinição de senha. Use o código abaixo no app para continuar.
+        Você solicitou a redefinição de senha. Use o código abaixo no app para
+        continuar.
       </p>
-      <table width="100%" cellpadding="0" cellspacing="0" style="background: #F0FDF4; border-radius: 12px; border: 1px solid #BBF7D0;">
+      <table
+        width="100%"
+        cellpadding="0"
+        cellspacing="0"
+        style="background: #F0FDF4; border-radius: 12px; border: 1px solid #BBF7D0;"
+      >
         <tr>
           <td style="padding: 16px 24px; text-align: center;">
-            <p style="margin: 0 0 6px 0; font-size: 12px; color: #6B7280; text-transform: uppercase; letter-spacing: 0.5px;">
+            <p
+              style="margin: 0 0 6px 0; font-size: 12px; color: #6B7280; text-transform: uppercase; letter-spacing: 0.5px;"
+            >
               Seu código
             </p>
-            <p style="margin: 0; font-size: 18px; font-weight: 700; letter-spacing: 2px; color: #166534;">
+            <p
+              style="margin: 0; font-size: 18px; font-weight: 700; letter-spacing: 2px; color: #166534;"
+            >
               {{ .Token }}
             </p>
           </td>
         </tr>
       </table>
       <p style="margin: 24px 0 0 0; font-size: 14px; color: #9CA3AF;">
-        Este código tem validade limitada. Se não foi você quem solicitou, ignore este email.
+        Este código tem validade limitada. Se não foi você quem solicitou,
+        ignore este email.
       </p>
       <p style="margin: 32px 0 0 0; font-size: 12px; color: #9CA3AF;">
         Enviado para {{ .Email }}
@@ -64,10 +82,10 @@ Substitua todo o conteúdo do Body por este HTML (template melhorado, em portugu
 
 ### Variáveis Supabase usadas
 
-| Variável       | Uso no template                          |
-|----------------|------------------------------------------|
-| `{{ .Token }}` | Código de 6 dígitos – **obrigatório**   |
-| `{{ .Email }}` | Email do destinatário (opcional)         |
+| Variável       | Uso no template                       |
+| -------------- | ------------------------------------- |
+| `{{ .Token }}` | Código de 6 dígitos – **obrigatório** |
+| `{{ .Email }}` | Email do destinatário (opcional)      |
 
 Depois de colar no **Source** do Body, salve o template. Faça um novo “Enviar código” no app e confira o email.
 
@@ -93,6 +111,8 @@ Se o template completo der erro ao salvar, use este no Body:
 ```html
 <h2>Redefinir senha</h2>
 <p>Use o código abaixo no app:</p>
-<p style="font-size: 18px; font-weight: bold; letter-spacing: 2px;">{{ .Token }}</p>
+<p style="font-size: 18px; font-weight: bold; letter-spacing: 2px;">
+  {{ .Token }}
+</p>
 <p style="font-size: 12px; color: #9CA3AF;">Enviado para {{ .Email }}</p>
 ```

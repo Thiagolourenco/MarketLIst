@@ -1,4 +1,6 @@
 import { Stack } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
+import { useEffect } from 'react';
 
 // Garante que a primeira tela ao abrir (auth) seja sempre Login, nunca Onboarding
 export const unstable_settings = {
@@ -6,6 +8,10 @@ export const unstable_settings = {
 };
 
 export default function AuthLayout() {
+  useEffect(() => {
+    SplashScreen.hideAsync();
+  }, []);
+
   return (
     <Stack
       screenOptions={{

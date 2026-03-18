@@ -1,4 +1,5 @@
 import { useToast } from "@/core/context/ToastContext";
+import { logSignIn } from "@/src/core/analytics";
 import { Button, Input, Typography } from "@/src/core/ui";
 import {
   AppleIcon,
@@ -31,8 +32,9 @@ export function SignInView() {
   const handleSignIn = async () => {
     const result = await signIn(email, password);
     if (result.success) {
+      logSignIn("email");
       toast.success("Login realizado com sucesso!");
-      setTimeout(() => router.replace("/(app)/home"), 500);
+      setTimeout(() => router.replace("/(app)/paywall"), 500);
     } else if (result.error) {
       console.log("result.error", result.error);
       toast.error(result.error);

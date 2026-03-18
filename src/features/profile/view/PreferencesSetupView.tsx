@@ -1,3 +1,4 @@
+import { logPreferencesCompleted } from "@/src/core/analytics";
 import { Button } from "@/src/core/ui";
 import { FOOD_PREFERENCES_CATALOG } from "@/src/features/profile/data/foodPreferencesCatalog";
 import { usePreferencesVM } from "@/src/features/profile/view-model/usePreferencesVM";
@@ -14,8 +15,9 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 
 export function PreferencesSetupView() {
-  const { savePreferences, isLoading, isSaving, maxPreferences } = usePreferencesVM();
+  const { savePreferences, isLoading, isSaving, maxPreferences, error } = usePreferencesVM();
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   const handleToggle = (id: string) => {
     setSelectedIds((prev) => {
@@ -23,19 +25,27 @@ export function PreferencesSetupView() {
       if (prev.length >= maxPreferences) return prev;
       return [...prev, id];
     });
+    setSaveError(null);
   };
 
   const handleContinue = async () => {
+    setSaveError(null);
     if (selectedIds.length > 0) {
       const items = selectedIds
         .map((id) => FOOD_PREFERENCES_CATALOG.find((p) => p.id === id))
         .filter(Boolean) as { id: string; label: string; color: string; bgColor: string }[];
-      await savePreferences(items);
+      const ok = await savePreferences(items);
+      if (!ok) {
+        setSaveError("Não foi possível salvar. Verifique a conexão e tente novamente.");
+        return;
+      }
     }
+    logPreferencesCompleted("setup");
     router.replace("/(app)/home");
   };
 
   const handleSkip = () => {
+    setSaveError(null);
     router.replace("/(app)/home");
   };
 
@@ -109,6 +119,12 @@ export function PreferencesSetupView() {
             Você pode pular e configurar depois em Configurações.
           </Text>
         )}
+
+        {saveError ? (
+          <View style={styles.errorBox}>
+            <Text style={styles.errorText}>{saveError}</Text>
+          </View>
+        ) : null}
       </ScrollView>
 
       <View style={styles.footer}>
@@ -220,5 +236,18 @@ const styles = StyleSheet.create({
   skipWrapper: {
     marginTop: 16,
     alignItems: "center",
+  },
+  errorBox: {
+    marginTop: 16,
+    padding: 12,
+    backgroundColor: "#FEE2E2",
+    borderRadius: 12,
+    alignSelf: "stretch",
+  },
+  errorText: {
+    fontFamily: "Liberation Sans",
+    fontSize: 14,
+    color: "#DC2626",
+    textAlign: "center",
   },
 });

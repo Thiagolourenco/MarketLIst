@@ -4,14 +4,19 @@ import {
     ThemeProvider,
 } from "@react-navigation/native";
 import { Stack, router } from "expo-router";
+import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
 import "react-native-reanimated";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
+// Mantém a splash nativa visível até escondermos após a navegação inicial
+SplashScreen.preventAutoHideAsync();
+
 import { ToastProvider } from "@/core/context/ToastContext";
 import { useColorScheme } from "@/hooks/use-color-scheme";
+import { configureRevenueCat } from "@/src/features/subscriptions/data/revenueCatService";
 
 /** Notification setup - no-op in Expo Go (Android SDK 53+) where expo-notifications is unsupported */
 function useNotificationObserver() {
@@ -56,6 +61,10 @@ function useNotificationObserver() {
 export default function RootLayout() {
   const colorScheme = useColorScheme();
   useNotificationObserver();
+
+  useEffect(() => {
+    configureRevenueCat();
+  }, []);
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
