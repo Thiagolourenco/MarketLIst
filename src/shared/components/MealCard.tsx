@@ -1,4 +1,5 @@
 import { Image } from "expo-image";
+import { useI18n } from "@/src/core/i18n";
 import React from "react";
 import {
   ImageSourcePropType,
@@ -25,6 +26,7 @@ export function MealCard({
   onPress,
   showTodayBadge = false,
 }: MealCardProps) {
+  const { tr } = useI18n();
   const content = (
     <View style={styles.container}>
       <View style={styles.imageContainer}>
@@ -45,7 +47,7 @@ export function MealCard({
         )}
         {showTodayBadge && (
           <View style={styles.todayBadge}>
-            <Text style={styles.todayBadgeText}>TODAY</Text>
+            <Text style={styles.todayBadgeText}>{tr("TODAY")}</Text>
           </View>
         )}
       </View>

@@ -2,6 +2,7 @@ import React, { useCallback, useMemo } from 'react';
 import { FlatList, ListRenderItem, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { UpdateIcon } from '@/core/ui/icons';
+import { useI18n } from '@/src/core/i18n';
 import { TodayMealCard } from './components/TodayMealCard';
 import { UpcomingMealItem } from './components/UpcomingMealItem';
 
@@ -38,6 +39,7 @@ export function WeekPlanView({
   onMealPress,
   onStartCooking,
 }: WeekPlanViewProps) {
+  const { tr } = useI18n();
   // Mock data if not provided
   const defaultTodayMeal = useMemo(
     () =>
@@ -86,7 +88,7 @@ export function WeekPlanView({
         <View style={styles.header}>
           <View style={styles.headerLeft}>
             <Text style={styles.dateRangeText}>{dateRange}</Text>
-            <Text style={styles.titleText}>Weekly Plan</Text>
+            <Text style={styles.titleText}>{tr("Weekly Plan")}</Text>
           </View>
           <TouchableOpacity
             style={styles.refreshButton}
@@ -100,7 +102,7 @@ export function WeekPlanView({
         </View>
 
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Today&apos;s Meal</Text>
+          <Text style={styles.sectionTitle}>{tr("Today's Meal")}</Text>
           <TodayMealCard
             title={defaultTodayMeal.title}
             description={defaultTodayMeal.description}
@@ -113,7 +115,7 @@ export function WeekPlanView({
         </View>
 
         <View style={styles.comingUpHeader}>
-          <Text style={styles.sectionTitle}>Coming Up</Text>
+          <Text style={styles.sectionTitle}>{tr("Coming Up")}</Text>
         </View>
       </>
     ),

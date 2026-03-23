@@ -4,10 +4,11 @@ import {
   PlayIcon,
   TimerIcon,
 } from "@/core/ui/icons";
+import { useI18n } from "@/src/core/i18n";
 import * as Haptics from "expo-haptics";
 import { Image } from "expo-image";
 import * as Speech from "expo-speech";
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Alert,
   Pressable,
@@ -57,10 +58,11 @@ export function CookingModeView({
   onBack,
   onFinish,
 }: CookingModeViewProps) {
+  const { language, tr } = useI18n();
   const normalizedSteps = useMemo(
     () =>
-      steps.length > 0 ? steps : ["Siga os passos da receita para cozinhar."],
-    [steps],
+      steps.length > 0 ? steps : [tr("Siga os passos da receita para cozinhar.")],
+    [steps, tr],
   );
   const [stepIndex, setStepIndex] = useState(0);
 
@@ -100,15 +102,15 @@ export function CookingModeView({
     return () => clearInterval(interval);
   }, [isTimerRunning, remainingSeconds]);
 
-  const handleTimerEnd = async () => {
+  const handleTimerEnd = useCallback(async () => {
     await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    Speech.speak("Tempo finalizado", {
-      language: "pt-BR",
+    Speech.speak(tr("Time is up"), {
+      language: language === "pt" ? "pt-BR" : "en-US",
       pitch: 1,
       rate: 0.95,
     });
-    Alert.alert("Timer finalizado", "Hora de continuar para o proximo passo.");
-  };
+    Alert.alert(tr("Timer finished"), tr("Time to continue to the next step."));
+  }, [language, tr]);
 
   useEffect(() => {
     if (remainingSeconds > 0) {
@@ -122,7 +124,7 @@ export function CookingModeView({
 
     hasHandledCompletionRef.current = true;
     void handleTimerEnd();
-  }, [remainingSeconds, isTimerRunning]);
+  }, [remainingSeconds, isTimerRunning, handleTimerEnd]);
 
   const handleSetTimerPress = () => {
     if (!isTimerRunning && remainingSeconds === 0) {
@@ -197,11 +199,11 @@ export function CookingModeView({
           <View style={styles.fixedTimerActions}>
             <Pressable onPress={handleSetTimerPress}>
               <Text style={styles.fixedTimerActionText}>
-                {isTimerRunning ? "Pause" : "Retomar"}
+                {isTimerRunning ? tr("Pause") : tr("Resume")}
               </Text>
             </Pressable>
             <Pressable onPress={resetTimer}>
-              <Text style={styles.fixedTimerActionText}>Cancelar</Text>
+              <Text style={styles.fixedTimerActionText}>{tr("Cancel")}</Text>
             </Pressable>
           </View>
         </View>
@@ -227,12 +229,14 @@ export function CookingModeView({
           </View>
         </View>
 
-        <Text style={styles.stepTitle}>Passo {currentStepNumber}</Text>
+        <Text style={styles.stepTitle}>
+          {language === "pt" ? "Passo" : "Step"} {currentStepNumber}
+        </Text>
         <Text style={styles.recipeName}>{recipeName}</Text>
         <Text style={styles.stepDescription}>{currentStepDescription}</Text>
 
         <View style={styles.ingredientsCard}>
-          <Text style={styles.ingredientsTitle}>NEEDED FOR THIS STEP</Text>
+          <Text style={styles.ingredientsTitle}>{tr("NEEDED FOR THIS STEP")}</Text>
           <View style={styles.ingredientsList}>
             {currentStepIngredients.map((ingredient) => (
               <View key={ingredient.name} style={styles.ingredientItem}>
@@ -260,9 +264,9 @@ export function CookingModeView({
               <Text style={styles.timerButtonTitle}>
                 {remainingSeconds > 0
                   ? isTimerRunning
-                    ? "Timer rodando"
-                    : "Timer pausado"
-                  : "Set Timer"}
+                    ? tr("Timer running")
+                    : tr("Timer paused")
+                  : tr("Set Timer")}
               </Text>
               <Text style={styles.timerButtonSubtitle}>
                 {remainingSeconds > 0
@@ -292,7 +296,7 @@ export function CookingModeView({
         >
           <View style={styles.nextStepContent}>
             <Text style={styles.nextStepText}>
-              {canGoNext ? "Next Step" : "Finalizado"}
+              {canGoNext ? tr("Next Step") : tr("Completed")}
             </Text>
             {canGoNext ? (
               <ArrowRightIcon width={28} height={28} color="#FAFAF9" />

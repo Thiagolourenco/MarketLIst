@@ -4,8 +4,10 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { router } from "expo-router";
 import { GroceryListCard } from "@/src/shared/components";
 import { useHomeVM } from "../view-model/useHomeVM";
+import { useI18n } from "@/src/core/i18n";
 
 export function ListsScreenView() {
+  const { tr } = useI18n();
   const { lists, isLoading, error } = useHomeVM();
 
   const handleListPress = (listId: string) => {
@@ -15,7 +17,7 @@ export function ListsScreenView() {
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
       <View style={styles.header}>
-        <Text style={styles.title}>Grocery Lists</Text>
+        <Text style={styles.title}>{tr("Grocery Lists")}</Text>
       </View>
 
       <ScrollView
@@ -25,11 +27,11 @@ export function ListsScreenView() {
       >
         <View style={styles.listsContainer}>
           {isLoading ? (
-            <Text style={styles.stateText}>Carregando listas...</Text>
+            <Text style={styles.stateText}>{tr("Carregando listas...")}</Text>
           ) : error ? (
-            <Text style={styles.stateText}>Erro ao carregar: {error}</Text>
+            <Text style={styles.stateText}>{tr("Erro ao carregar:")} {error}</Text>
           ) : lists.length === 0 ? (
-            <Text style={styles.stateText}>Nenhuma lista criada ainda.</Text>
+            <Text style={styles.stateText}>{tr("Nenhuma lista criada ainda.")}</Text>
           ) : (
             lists.map((list) => (
               <GroceryListCard

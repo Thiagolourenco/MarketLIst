@@ -1,4 +1,5 @@
 import { AddIcon } from "@/src/core/ui/icons";
+import { useI18n } from "@/src/core/i18n";
 import React from "react";
 import { StyleSheet, Text, TouchableOpacity } from "react-native";
 
@@ -7,6 +8,7 @@ interface AddItemButtonProps {
 }
 
 export function AddItemButton({ onPress }: AddItemButtonProps) {
+  const { tr } = useI18n();
   return (
     <TouchableOpacity
       style={styles.container}
@@ -14,7 +16,7 @@ export function AddItemButton({ onPress }: AddItemButtonProps) {
       activeOpacity={0.7}
     >
       <AddIcon width={20} height={20} color="#1F2925" />
-      <Text style={styles.text}>Add Item</Text>
+      <Text style={styles.text}>{tr("Add Item")}</Text>
     </TouchableOpacity>
   );
 }

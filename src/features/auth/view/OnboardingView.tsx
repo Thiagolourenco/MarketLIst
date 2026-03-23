@@ -6,6 +6,7 @@ import {
   Typography,
 } from "@/src/core/ui";
 import { useSession } from "@/core/hooks/useSession";
+import { useI18n } from "@/src/core/i18n";
 import { Image } from "expo-image";
 import { router } from "expo-router";
 import React, { useEffect, useRef, useState } from "react";
@@ -40,40 +41,37 @@ interface OnboardingSlide {
   showSkip?: boolean;
 }
 
-const onboardingSlides: OnboardingSlide[] = [
-  {
-    id: 1,
-    image: require("@/assets/onboarding/onboardingOne.png"),
-    badge: "FEATURE HIGHLIGHT",
-    title: "Smart Grocery Lists in Seconds",
-    description:
-      "Create your shopping list effortlessly. Just type, and we organize everything by aisle.",
-    showSkip: true,
-  },
-  {
-    id: 2,
-    image: require("@/assets/onboarding/onboardingTwo.png"),
-    badge: "FEATURE HIGHLIGHT",
-    title: "From Bag to Bowl",
-    description:
-      "Mark what you bought, and our AI instantly creates recipes based on your actual ingredients.",
-    showSkip: true,
-  },
-  {
-    id: 3,
-    image: require("@/assets/onboarding/onboardingThree.png"),
-    title: "Your Week, Organized",
-    description:
-      "We've got the planning covered. No more stressing about what to cook tonight.",
-    quote: {
-      text: "\"It's like having a personal chef who knows exactly what's in your fridge.\"",
-    },
-    showSkip: false,
-  },
-];
-
 export function OnboardingView() {
   const { session, isLoading: isSessionLoading } = useSession();
+  const { t } = useI18n();
+  const onboardingSlides: OnboardingSlide[] = [
+    {
+      id: 1,
+      image: require("@/assets/onboarding/onboardingOne.png"),
+      badge: t("onboarding.badge"),
+      title: t("onboarding.slide1.title"),
+      description: t("onboarding.slide1.description"),
+      showSkip: true,
+    },
+    {
+      id: 2,
+      image: require("@/assets/onboarding/onboardingTwo.png"),
+      badge: t("onboarding.badge"),
+      title: t("onboarding.slide2.title"),
+      description: t("onboarding.slide2.description"),
+      showSkip: true,
+    },
+    {
+      id: 3,
+      image: require("@/assets/onboarding/onboardingThree.png"),
+      title: t("onboarding.slide3.title"),
+      description: t("onboarding.slide3.description"),
+      quote: {
+        text: t("onboarding.slide3.quote"),
+      },
+      showSkip: false,
+    },
+  ];
   const [currentIndex, setCurrentIndex] = useState(0);
   const scrollViewRef = useRef<ScrollView>(null);
   
@@ -235,14 +233,18 @@ export function OnboardingView() {
             ]}
           >
             <Button
-              title={currentIndex === LAST_SLIDE_INDEX ? "Get Started" : "Continue"}
+              title={
+                currentIndex === LAST_SLIDE_INDEX
+                  ? t("onboarding.cta.getStarted")
+                  : t("onboarding.cta.continue")
+              }
               onPress={handleContinue}
               variant="primary"
             />
           </Animated.View>
           {currentSlide.showSkip && (
             <View style={[styles.buttonWrapper, styles.skipButtonWrapper]}>
-              <Button title="Skip" onPress={handleSkip} variant="skip" />
+              <Button title={t("onboarding.cta.skip")} onPress={handleSkip} variant="skip" />
             </View>
           )}
         </View>

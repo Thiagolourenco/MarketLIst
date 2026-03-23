@@ -10,13 +10,13 @@ import { useEffect } from "react";
 import "react-native-reanimated";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
+import { ToastProvider } from "@/core/context/ToastContext";
+import { useColorScheme } from "@/hooks/use-color-scheme";
+import { I18nProvider } from "@/src/core/i18n";
+import { configureRevenueCat } from "@/src/features/subscriptions/data/revenueCatService";
 
 // Mantém a splash nativa visível até escondermos após a navegação inicial
 SplashScreen.preventAutoHideAsync();
-
-import { ToastProvider } from "@/core/context/ToastContext";
-import { useColorScheme } from "@/hooks/use-color-scheme";
-import { configureRevenueCat } from "@/src/features/subscriptions/data/revenueCatService";
 
 /** Notification setup - no-op in Expo Go (Android SDK 53+) where expo-notifications is unsupported */
 function useNotificationObserver() {
@@ -69,16 +69,18 @@ export default function RootLayout() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
     <SafeAreaProvider>
-      <ThemeProvider value={colorScheme === "dark" ? DarkTheme : DefaultTheme}>
-        <ToastProvider>
-          <Stack>
-            <Stack.Screen name="(auth)" options={{ headerShown: false }} />
-            <Stack.Screen name="(app)" options={{ headerShown: false }} />
-            <Stack.Screen name="+not-found" />
-          </Stack>
-          <StatusBar style="auto" />
-        </ToastProvider>
-      </ThemeProvider>
+      <I18nProvider>
+        <ThemeProvider value={colorScheme === "dark" ? DarkTheme : DefaultTheme}>
+          <ToastProvider>
+            <Stack>
+              <Stack.Screen name="(auth)" options={{ headerShown: false }} />
+              <Stack.Screen name="(app)" options={{ headerShown: false }} />
+              <Stack.Screen name="+not-found" />
+            </Stack>
+            <StatusBar style="auto" />
+          </ToastProvider>
+        </ThemeProvider>
+      </I18nProvider>
     </SafeAreaProvider>
     </GestureHandlerRootView>
   );

@@ -1,10 +1,12 @@
 import { useSession } from "@/core/hooks/useSession";
 import { supabase } from "@/core/lib/supabase";
+import { useI18n } from "@/src/core/i18n";
 import { Image } from "expo-image";
 import React, { useEffect, useState } from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
 export function HomeHeader() {
+  const { tr } = useI18n();
   const { session } = useSession();
   const [profileName, setProfileName] = useState<string | null>(null);
 
@@ -68,7 +70,7 @@ export function HomeHeader() {
       return emailPart.charAt(0).toUpperCase() + emailPart.slice(1);
     }
 
-    return "User";
+    return tr("User");
   };
 
   const userName = getUserName();
@@ -83,13 +85,13 @@ export function HomeHeader() {
   const getGreeting = () => {
     const hour = new Date().getHours();
     // Good Night: 22h (10 PM) até 5h (5 AM)
-    if (hour >= 22 || hour < 5) return "Good Night";
+    if (hour >= 22 || hour < 5) return tr("Good Night");
     // Good Morning: 5h até 12h (noon)
-    if (hour < 12) return "Good Morning";
+    if (hour < 12) return tr("Good Morning");
     // Good Afternoon: 12h até 18h (6 PM)
-    if (hour < 18) return "Good Afternoon";
+    if (hour < 18) return tr("Good Afternoon");
     // Good Evening: 18h até 22h (10 PM)
-    return "Good Evening";
+    return tr("Good Evening");
   };
 
   return (

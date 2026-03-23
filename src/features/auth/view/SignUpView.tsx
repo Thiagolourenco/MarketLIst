@@ -1,4 +1,5 @@
 import { useToast } from "@/core/context/ToastContext";
+import { useI18n } from "@/src/core/i18n";
 import { logSignUp } from "@/src/core/analytics";
 import { Button, Input, Typography } from "@/core/ui";
 import {
@@ -32,11 +33,12 @@ export function SignUpView() {
   const { signUp, isLoading, error } = useAuthVM();
   const [localError, setLocalError] = useState<string | null>(null);
   const toast = useToast();
+  const { t } = useI18n();
 
   const handleSignUp = async () => {
     try {
       if (password !== confirmPassword) {
-        const msg = "As senhas não coincidem.";
+        const msg = t("auth.signUp.passwordsDoNotMatch");
         setLocalError(msg);
         toast.error(msg);
         return;
@@ -45,7 +47,7 @@ export function SignUpView() {
       const result = await signUp(name, email, password);
       if (result.success) {
         logSignUp("email");
-        toast.success("Conta criada com sucesso!");
+        toast.success(t("auth.signUp.success"));
         setTimeout(() => router.replace("/(auth)/onboarding"), 700);
       } else if (result.error) {
         toast.error(result.error);
@@ -88,16 +90,16 @@ export function SignUpView() {
 
           {/* Welcome Message */}
           <Typography variant="title" style={styles.welcomeTitle}>
-            Create Account
+            {t("auth.signUp.title")}
           </Typography>
           <Typography variant="description" style={styles.subtitle}>
-            Sign up to start your meal planning journey.
+            {t("auth.signUp.subtitle")}
           </Typography>
 
           {/* Input Fields */}
           <View style={styles.inputsContainer}>
             <Input
-              label="Full Name"
+              label={t("auth.signUp.fullNameLabel")}
               placeholder="John Doe"
               value={name}
               onChangeText={setName}
@@ -116,7 +118,7 @@ export function SignUpView() {
             />
 
             <Input
-              label="Email Address"
+              label={t("auth.signIn.emailLabel")}
               placeholder="hello@example.com"
               value={email}
               onChangeText={setEmail}
@@ -134,8 +136,8 @@ export function SignUpView() {
             />
 
             <Input
-              label="Password"
-              placeholder="Enter your password"
+              label={t("auth.signUp.passwordLabel")}
+              placeholder={t("auth.signUp.passwordPlaceholder")}
               value={password}
               onChangeText={setPassword}
               secureTextEntry={!showPassword}
@@ -156,8 +158,8 @@ export function SignUpView() {
             />
 
             <Input
-              label="Confirm Password"
-              placeholder="Confirm your password"
+              label={t("auth.signUp.confirmPasswordLabel")}
+              placeholder={t("auth.signUp.confirmPasswordPlaceholder")}
               value={confirmPassword}
               onChangeText={setConfirmPassword}
               secureTextEntry={!showConfirmPassword}
@@ -170,7 +172,7 @@ export function SignUpView() {
               }
               error={
                 confirmPassword && password !== confirmPassword
-                  ? "Passwords do not match"
+                  ? t("auth.signUp.passwordsDoNotMatch")
                   : undefined
               }
             />
@@ -178,7 +180,7 @@ export function SignUpView() {
 
           {/* Sign Up Button */}
           <Button
-            title="Sign Up"
+            title={t("auth.signUp.button")}
             onPress={handleSignUp}
             disabled={
               isLoading ||
@@ -197,7 +199,7 @@ export function SignUpView() {
             <View style={styles.orContainer}>
               <View style={styles.orLine} />
               <Typography variant="caption" style={styles.orText}>
-                Or continue with
+                {t("auth.signIn.orContinueWith")}
               </Typography>
               <View style={styles.orLine} />
             </View>
@@ -220,14 +222,14 @@ export function SignUpView() {
           {/* Sign In Link */}
           <View style={styles.signInContainer}>
             <Typography variant="caption" style={styles.signInText}>
-              Already have an account?{" "}
+              {t("auth.signUp.alreadyHaveAccount")}{" "}
             </Typography>
             <TouchableOpacity
               onPress={() => router.push("/(auth)/sign-in")}
               activeOpacity={0.7}
             >
               <Typography variant="caption" style={styles.signInLink}>
-                Sign In
+                {t("auth.signUp.signIn")}
               </Typography>
             </TouchableOpacity>
           </View>

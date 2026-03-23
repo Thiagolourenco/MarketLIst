@@ -1,10 +1,12 @@
 import { WeekPlanView } from "@/src/features/meal-plans/view/WeekPlanView";
 import { useWeekPlanVM } from "@/src/features/meal-plans/view-model/useWeekPlanVM";
+import { useI18n } from "@/src/core/i18n";
 import { format } from "date-fns";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
 
 export default function WeekPlanScreen() {
+  const { tr } = useI18n();
   const router = useRouter();
   const { weekId, nextMealId } = useLocalSearchParams<{
     weekId: string;
@@ -23,7 +25,7 @@ export default function WeekPlanScreen() {
     title: meal.title,
     day: dayLabel(meal.dayIndex),
     prepTime: `${meal.prepTimeMinutes} min`,
-    tags: [meal.mealType === "lunch" ? "Lunch" : "Dinner"],
+    tags: [meal.mealType === "lunch" ? tr("Lunch") : tr("Dinner")],
     imageUrl: meal.imageUrl,
   }));
 
@@ -38,7 +40,7 @@ export default function WeekPlanScreen() {
   if (!plan || !todayMeal) {
     return (
       <View style={styles.center}>
-        <Text style={styles.title}>Plano não encontrado</Text>
+        <Text style={styles.title}>{tr("Plano não encontrado")}</Text>
       </View>
     );
   }
@@ -49,7 +51,7 @@ export default function WeekPlanScreen() {
       todayMeal={{
         id: todayMeal.id,
         title: todayMeal.title,
-        description: todayMeal.summary || "Receita gerada com base na sua lista",
+        description: todayMeal.summary || tr("Receita gerada com base na sua lista"),
         prepTime: `${todayMeal.prepTimeMinutes} min`,
         mealType: todayMeal.mealType,
         imageUrl: todayMeal.imageUrl,

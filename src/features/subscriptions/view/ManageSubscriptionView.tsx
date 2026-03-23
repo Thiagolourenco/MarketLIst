@@ -1,4 +1,5 @@
 import { Button, Typography } from "@/src/core/ui";
+import { useI18n } from "@/src/core/i18n";
 import { BackArrowIcon, CheckGreenIcon } from "@/src/core/ui/icons";
 import { useToast } from "@/core/context/ToastContext";
 import { router } from "expo-router";
@@ -31,6 +32,7 @@ function formatExpiresAt(iso: string | null): string {
 }
 
 export function ManageSubscriptionView() {
+  const { tr } = useI18n();
   const toast = useToast();
   const {
     subscriptionInfo,
@@ -48,7 +50,7 @@ export function ManageSubscriptionView() {
   const handleSwitchPlan = async () => {
     const success = await switchToPlan();
     if (success) {
-      toast.success("Plano alterado com sucesso!");
+      toast.success(tr("Plano alterado com sucesso!"));
       refresh();
     }
   };
@@ -70,12 +72,12 @@ export function ManageSubscriptionView() {
             <TouchableOpacity onPress={() => router.back()} style={styles.backButton} activeOpacity={0.7}>
               <BackArrowIcon width={24} height={24} color="#1F2925" />
             </TouchableOpacity>
-            <Text style={styles.title}>Gerenciar assinatura</Text>
+            <Text style={styles.title}>{tr("Gerenciar assinatura")}</Text>
             <View style={styles.headerSpacer} />
           </View>
           <View style={styles.loadingContainer}>
             <ActivityIndicator size="large" color="#34C759" />
-            <Text style={styles.loadingText}>Carregando…</Text>
+            <Text style={styles.loadingText}>{tr("Carregando…")}</Text>
           </View>
         </SafeAreaView>
       </View>
@@ -99,7 +101,7 @@ export function ManageSubscriptionView() {
           <TouchableOpacity onPress={() => router.back()} style={styles.backButton} activeOpacity={0.7}>
             <BackArrowIcon width={24} height={24} color="#1F2925" />
           </TouchableOpacity>
-          <Text style={styles.title}>Gerenciar assinatura</Text>
+          <Text style={styles.title}>{tr("Gerenciar assinatura")}</Text>
           <View style={styles.headerSpacer} />
         </View>
 
@@ -116,7 +118,7 @@ export function ManageSubscriptionView() {
 
           {/* Assinatura atual */}
           <View style={styles.section}>
-            <Typography style={styles.sectionTitle}>Assinatura atual</Typography>
+            <Typography style={styles.sectionTitle}>{tr("Assinatura atual")}</Typography>
             {hasActiveSubscription && planLabel ? (
               <View style={styles.currentCard}>
                 <View style={styles.currentCardHeader}>
@@ -145,9 +147,9 @@ export function ManageSubscriptionView() {
               </View>
             ) : (
               <View style={styles.noPlanCard}>
-                <Text style={styles.noPlanText}>Você não tem assinatura ativa.</Text>
+                <Text style={styles.noPlanText}>{tr("Você não tem assinatura ativa.")}</Text>
                 <Button
-                  title="Assinar agora"
+                  title={tr("Assinar agora")}
                   onPress={handleAssinar}
                   variant="cta"
                   style={styles.assinarButton}
@@ -159,7 +161,7 @@ export function ManageSubscriptionView() {
           {/* Trocar de plano */}
           {hasActiveSubscription && otherPackageOption ? (
             <View style={styles.section}>
-              <Typography style={styles.sectionTitle}>Trocar de plano</Typography>
+              <Typography style={styles.sectionTitle}>{tr("Trocar de plano")}</Typography>
               <PlanCard
                 title={otherPackageOption.title}
                 price={otherPackageOption.price}
@@ -170,7 +172,7 @@ export function ManageSubscriptionView() {
                 onPress={() => {}}
               />
               <Button
-                title={isSwitching ? "Alterando…" : `Mudar para ${otherPackageOption.title}`}
+                title={isSwitching ? tr("Alterando…") : `${tr("Mudar para")} ${otherPackageOption.title}`}
                 onPress={handleSwitchPlan}
                 variant="primary"
                 disabled={isSwitching}
@@ -183,7 +185,7 @@ export function ManageSubscriptionView() {
           {/* Cancelar assinatura */}
           {hasActiveSubscription ? (
             <View style={styles.section}>
-              <Typography style={styles.sectionTitle}>Cancelar assinatura</Typography>
+              <Typography style={styles.sectionTitle}>{tr("Cancelar assinatura")}</Typography>
               <Text style={styles.cancelHint}>
                 Para cancelar ou alterar a renovação automática, use o gerenciador da sua loja
                 (App Store ou Google Play).
@@ -193,7 +195,7 @@ export function ManageSubscriptionView() {
                 onPress={handleCancelManagement}
                 activeOpacity={0.8}
               >
-                <Text style={styles.cancelButtonText}>Abrir gerenciador de assinatura</Text>
+                <Text style={styles.cancelButtonText}>{tr("Abrir gerenciador de assinatura")}</Text>
               </TouchableOpacity>
             </View>
           ) : null}

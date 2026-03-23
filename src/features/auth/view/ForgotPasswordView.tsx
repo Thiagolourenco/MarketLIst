@@ -1,4 +1,5 @@
 import { useToast } from "@/core/context/ToastContext";
+import { useI18n } from "@/src/core/i18n";
 import { Button, Input, Typography } from "@/src/core/ui";
 import { EmailIcon } from "@/src/core/ui/icons";
 import { router } from "expo-router";
@@ -20,6 +21,7 @@ export function ForgotPasswordView() {
   const [email, setEmail] = useState("");
   const { requestPasswordReset, isLoading, error } = useAuthVM();
   const toast = useToast();
+  const { t } = useI18n();
 
   const handleSubmit = async () => {
     const normalizedEmail = email.trim().toLowerCase();
@@ -27,7 +29,7 @@ export function ForgotPasswordView() {
     const result = await requestPasswordReset(email);
     if (result.success) {
       console.log("[ForgotPassword] Código enviado com sucesso, navegando para tela de validação em 300ms");
-      toast.success("Enviamos um código de 8 dígitos para seu email.");
+      toast.success(t("auth.forgotPassword.codeSentSuccess"));
       setTimeout(() => {
         const href = `/(auth)/forgot-password-code?email=${encodeURIComponent(normalizedEmail)}` as const;
         console.log("[ForgotPassword] Navegando para:", href);
@@ -55,16 +57,15 @@ export function ForgotPasswordView() {
         >
           <View style={styles.content}>
             <Typography variant="title" style={styles.title}>
-              Forgot Password
+              {t("auth.forgotPassword.title")}
             </Typography>
             <Typography variant="description" style={styles.subtitle}>
-              Digite seu email e enviaremos um código de 8 dígitos para
-              redefinir sua senha.
+              {t("auth.forgotPassword.subtitle")}
             </Typography>
 
             <View style={styles.inputsContainer}>
               <Input
-                label="Email Address"
+                label={t("auth.signIn.emailLabel")}
                 placeholder="hello@example.com"
                 value={email}
                 onChangeText={setEmail}
@@ -79,7 +80,7 @@ export function ForgotPasswordView() {
             </View>
 
             <Button
-              title="Enviar código"
+              title={t("auth.forgotPassword.sendCode")}
               onPress={handleSubmit}
               disabled={isLoading || !email}
               activeIndicator={isLoading}
@@ -88,14 +89,14 @@ export function ForgotPasswordView() {
 
             <View style={styles.signInContainer}>
               <Typography variant="caption" style={styles.signInText}>
-                Lembrou a senha?{" "}
+                {t("auth.forgotPassword.rememberedPassword")}{" "}
               </Typography>
               <TouchableOpacity
                 onPress={() => router.back()}
                 activeOpacity={0.7}
               >
                 <Typography variant="caption" style={styles.signInLink}>
-                  Voltar ao login
+                  {t("auth.forgotPassword.backToSignIn")}
                 </Typography>
               </TouchableOpacity>
             </View>

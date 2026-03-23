@@ -1,4 +1,5 @@
 import { Button } from "@/src/core/ui";
+import { useI18n } from "@/src/core/i18n";
 import { BackArrowIcon } from "@/src/core/ui/icons";
 import { callGeminiForPhotoRecipe, PhotoRecipe } from "@/src/features/recipes/data/generateRecipeFromPhoto";
 import { CameraCapturedPicture, CameraView, useCameraPermissions } from "expo-camera";
@@ -36,6 +37,7 @@ async function ensureBase64(photo: CameraCapturedPicture): Promise<string> {
 }
 
 export function PhotoRecipeView() {
+  const { tr } = useI18n();
   const [permission, requestPermission] = useCameraPermissions();
   const cameraRef = useRef<CameraView | null>(null);
   const hasRequestedPermissionRef = useRef(false);
@@ -56,7 +58,7 @@ export function PhotoRecipeView() {
     if (permission.canAskAgain && !hasRequestedPermissionRef.current) {
       hasRequestedPermissionRef.current = true;
       requestPermission().catch(() => {
-        Alert.alert("Erro", "Nao foi possivel solicitar permissao da camera.");
+        Alert.alert(tr("Erro"), tr("Nao foi possivel solicitar permissao da camera."));
       });
       return;
     }
@@ -64,11 +66,11 @@ export function PhotoRecipeView() {
     if (!permission.canAskAgain && !hasShownSettingsAlertRef.current) {
       hasShownSettingsAlertRef.current = true;
       Alert.alert(
-        "Permissao da camera desativada",
-        "Ative a camera nos ajustes do aparelho para tirar foto dos alimentos.",
+        tr("Permissao da camera desativada"),
+        tr("Ative a camera nos ajustes do aparelho para tirar foto dos alimentos."),
         [
-          { text: "Voltar", style: "cancel", onPress: () => router.back() },
-          { text: "Abrir ajustes", onPress: () => Linking.openSettings() },
+          { text: tr("Voltar"), style: "cancel", onPress: () => router.back() },
+          { text: tr("Abrir ajustes"), onPress: () => Linking.openSettings() },
         ],
       );
     }
@@ -83,14 +85,14 @@ export function PhotoRecipeView() {
       });
 
       if (!captured?.uri || !captured.base64) {
-        Alert.alert("Nao foi possivel capturar", "Tente novamente.");
+        Alert.alert(tr("Nao foi possivel capturar"), tr("Tente novamente."));
         return;
       }
 
       setPhoto(captured);
       setFlowStep("preview");
     } catch {
-      Alert.alert("Erro na camera", "Nao foi possivel tirar a foto.");
+      Alert.alert(tr("Erro na camera"), tr("Nao foi possivel tirar a foto."));
     }
   };
 
@@ -123,8 +125,8 @@ export function PhotoRecipeView() {
         message: error instanceof Error ? error.message : String(error),
         error,
       });
-      const message = error instanceof Error ? error.message : "Erro inesperado ao gerar receita.";
-      Alert.alert("Falha ao gerar receita", message);
+      const message = error instanceof Error ? error.message : tr("Erro inesperado ao gerar receita.");
+      Alert.alert(tr("Falha ao gerar receita"), message);
     } finally {
       setIsGenerating(false);
     }
@@ -157,7 +159,7 @@ export function PhotoRecipeView() {
     return (
       <SafeAreaView style={styles.centered}>
         <ActivityIndicator size="large" color="#34C759" />
-        <Text style={styles.centeredLabel}>Solicitando permissao da camera...</Text>
+        <Text style={styles.centeredLabel}>{tr("Solicitando permissao da camera...")}</Text>
       </SafeAreaView>
     );
   }
@@ -172,7 +174,7 @@ export function PhotoRecipeView() {
             <TouchableOpacity style={styles.topBarButton} onPress={() => router.back()}>
               <BackArrowIcon width={22} height={22} color="#FFFFFF" />
             </TouchableOpacity>
-            <Text style={styles.topBarTitle}>Foto dos alimentos</Text>
+            <Text style={styles.topBarTitle}>{tr("Foto dos alimentos")}</Text>
             <View style={styles.topBarPlaceholder} />
           </View>
 
@@ -193,16 +195,16 @@ export function PhotoRecipeView() {
           <TouchableOpacity style={styles.previewBackButton} onPress={handleRetakePhoto}>
             <BackArrowIcon width={22} height={22} color="#0F172A" />
           </TouchableOpacity>
-          <Text style={styles.previewTitle}>Confirmar foto</Text>
+          <Text style={styles.previewTitle}>{tr("Confirmar foto")}</Text>
           <View style={styles.topBarPlaceholder} />
         </View>
 
         <Image source={{ uri: photo.uri }} style={styles.previewImage} contentFit="cover" />
 
         <View style={styles.previewActions}>
-          <Button title="Tirar novamente" variant="secondary" onPress={handleRetakePhoto} />
+          <Button title={tr("Tirar novamente")} variant="secondary" onPress={handleRetakePhoto} />
           <Button
-            title="Usar esta foto"
+            title={tr("Usar esta foto")}
             onPress={handleGenerateRecipe}
             activeIndicator={isGenerating}
           />
@@ -217,7 +219,7 @@ export function PhotoRecipeView() {
         <TouchableOpacity style={styles.previewBackButton} onPress={handleRetakePhoto}>
           <BackArrowIcon width={22} height={22} color="#0F172A" />
         </TouchableOpacity>
-        <Text style={styles.previewTitle}>Prato do dia</Text>
+        <Text style={styles.previewTitle}>{tr("Prato do dia")}</Text>
         <View style={styles.topBarPlaceholder} />
       </View>
 
@@ -230,17 +232,17 @@ export function PhotoRecipeView() {
             <Text style={styles.recipeSummary}>{generatedRecipe.summary}</Text>
           ) : null}
           <Text style={styles.prepTime}>
-            Tempo estimado: {generatedRecipe?.prepTimeMinutes ?? 30} min
+            {tr("Tempo estimado:")} {generatedRecipe?.prepTimeMinutes ?? 30} min
           </Text>
 
           {generatedRecipe?.aiTip ? (
             <View style={styles.tipCard}>
-              <Text style={styles.tipTitle}>Dica da IA</Text>
+              <Text style={styles.tipTitle}>{tr("Dica da IA")}</Text>
               <Text style={styles.tipText}>{generatedRecipe.aiTip}</Text>
             </View>
           ) : null}
 
-          <Text style={styles.sectionTitle}>Ingredientes</Text>
+          <Text style={styles.sectionTitle}>{tr("Ingredientes")}</Text>
           {ingredients.map((ingredient, index) => (
             <View key={`${ingredient.name}-${index}`} style={styles.listRow}>
               <Text style={styles.listPrimary}>{ingredient.name}</Text>
@@ -248,7 +250,7 @@ export function PhotoRecipeView() {
             </View>
           ))}
 
-          <Text style={[styles.sectionTitle, styles.stepsSpacing]}>Modo de preparo</Text>
+          <Text style={[styles.sectionTitle, styles.stepsSpacing]}>{tr("Modo de preparo")}</Text>
           {steps.map((step) => (
             <Text key={step.stepNumber} style={styles.stepText}>
               {step.stepNumber}. {step.description}
@@ -256,7 +258,7 @@ export function PhotoRecipeView() {
           ))}
 
           <View style={styles.startCookingButtonWrap}>
-            <Button title="Iniciar receita" onPress={handleStartCooking} />
+            <Button title={tr("Iniciar receita")} onPress={handleStartCooking} />
           </View>
         </View>
       </ScrollView>

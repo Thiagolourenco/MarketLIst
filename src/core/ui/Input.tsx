@@ -1,5 +1,6 @@
 import React from 'react';
 import { TextInput, StyleSheet, TextInputProps, View, Text, TouchableOpacity } from 'react-native';
+import { useI18n } from '@/src/core/i18n';
 
 interface InputProps extends TextInputProps {
   label?: string;
@@ -18,9 +19,11 @@ export function Input({
   onRightIconPress,
   ...props 
 }: InputProps) {
+  const { tr } = useI18n();
+
   return (
     <View style={styles.container}>
-      {label && <Text style={styles.label}>{label}</Text>}
+      {label && <Text style={styles.label}>{tr(label)}</Text>}
       <View style={styles.inputContainer}>
         {leftIcon && (
           <View style={styles.leftIconContainer}>
@@ -37,6 +40,7 @@ export function Input({
           ]}
           placeholderTextColor="#9CA3AF"
           {...props}
+          placeholder={props.placeholder ? tr(props.placeholder) : props.placeholder}
         />
         {rightIcon && (
           <TouchableOpacity
@@ -48,7 +52,7 @@ export function Input({
           </TouchableOpacity>
         )}
       </View>
-      {error && <Text style={styles.errorText}>{error}</Text>}
+      {error && <Text style={styles.errorText}>{tr(error)}</Text>}
     </View>
   );
 }

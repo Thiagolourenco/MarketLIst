@@ -5,6 +5,7 @@ import {
     AddCircleIcon,
     PaperclipIcon,
 } from "@/src/core/ui/icons";
+import { useI18n } from "@/src/core/i18n";
 import * as Haptics from "expo-haptics";
 import React, { useState } from "react";
 import {
@@ -42,6 +43,7 @@ export function CreateListBottomSheet({
   onCreateList,
   createError,
 }: CreateListBottomSheetProps) {
+  const { tr } = useI18n();
   const [listName, setListName] = useState("");
   const [categories, setCategories] = useState<Category[]>([]);
   const [itemInputs, setItemInputs] = useState<
@@ -181,8 +183,8 @@ export function CreateListBottomSheet({
           trigger={<Text style={styles.moreDots}>⋯</Text>}
           options={[
             {
-              label: "Remover categoria",
-              tooltip: "Remove esta categoria e seus itens da lista.",
+              label: tr("Remover categoria"),
+              tooltip: tr("Remove esta categoria e seus itens da lista."),
               onPress: () => handleRemoveCategory(category.id),
             },
           ]}
@@ -215,7 +217,7 @@ export function CreateListBottomSheet({
           onChangeText={(value) =>
             handleItemInputChange(category.id, "name", value)
           }
-          placeholder="Add item..."
+          placeholder={tr("Add item...")}
           placeholderTextColor="#9CA3AF"
           onSubmitEditing={() => handleAddItem(category.id)}
         />
@@ -225,7 +227,7 @@ export function CreateListBottomSheet({
           onChangeText={(value) =>
             handleItemInputChange(category.id, "quantity", value)
           }
-          placeholder="Qty"
+          placeholder={tr("Qty")}
           placeholderTextColor="#9CA3AF"
           keyboardType="numeric"
         />
@@ -241,7 +243,7 @@ export function CreateListBottomSheet({
             style={styles.addCategoryInput}
             value={newCategoryName}
             onChangeText={setNewCategoryName}
-            placeholder="Category name..."
+            placeholder={tr("Category name...")}
             placeholderTextColor="#9CA3AF"
             autoFocus
             onSubmitEditing={handleAddCategory}
@@ -251,7 +253,7 @@ export function CreateListBottomSheet({
               style={styles.cancelButton}
               onPress={handleCancelAddCategory}
             >
-              <Text style={styles.cancelButtonText}>Cancel</Text>
+              <Text style={styles.cancelButtonText}>{tr("Cancel")}</Text>
             </TouchableOpacity>
             <TouchableOpacity
               style={[
@@ -261,7 +263,7 @@ export function CreateListBottomSheet({
               onPress={handleAddCategory}
               disabled={!newCategoryName.trim()}
             >
-              <Text style={styles.confirmButtonText}>Add</Text>
+              <Text style={styles.confirmButtonText}>{tr("Add")}</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -274,7 +276,7 @@ export function CreateListBottomSheet({
         onPress={() => setIsAddingCategory(true)}
       >
         <AddCircleGreenIcon width={18} height={18} color="#22C55E" />
-        <Text style={styles.addCategoryText}>Add Category</Text>
+        <Text style={styles.addCategoryText}>{tr("Add Category")}</Text>
       </TouchableOpacity>
     );
   };
@@ -292,7 +294,7 @@ export function CreateListBottomSheet({
           disabled={!listName.trim() || isCreating}
         >
           <Text style={styles.createButtonText}>
-            {isCreating ? "Criando…" : "Create List"}
+            {isCreating ? tr("Criando…") : tr("Create List")}
           </Text>
         </TouchableOpacity>
       </View>
@@ -304,7 +306,7 @@ export function CreateListBottomSheet({
       <View style={styles.sheetContent}>
         {/* Header */}
         <View style={styles.header}>
-          <Text style={styles.headerTitle}>New Shopping List</Text>
+          <Text style={styles.headerTitle}>{tr("New Shopping List")}</Text>
           <TouchableOpacity onPress={handleClose} style={styles.closeButton}>
             <Text style={styles.closeButtonText}>✕</Text>
           </TouchableOpacity>
@@ -312,12 +314,12 @@ export function CreateListBottomSheet({
 
         {/* List Name - Outside FlatList to avoid re-render issues */}
         <View style={styles.section}>
-          <Text style={styles.sectionLabel}>LIST NAME</Text>
+          <Text style={styles.sectionLabel}>{tr("LIST NAME")}</Text>
           <TextInput
             style={styles.listNameInput}
             value={listName}
             onChangeText={setListName}
-            placeholder="Mid-Week Restock"
+            placeholder={tr("Mid-Week Restock")}
             placeholderTextColor="#9CA3AF"
           />
           {createError ? (

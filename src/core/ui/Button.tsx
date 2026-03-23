@@ -8,6 +8,7 @@ import {
   ViewStyle,
 } from "react-native";
 import { Typography } from "./Typography";
+import { useI18n } from "@/src/core/i18n";
 
 interface ButtonProps {
   title: string;
@@ -28,6 +29,7 @@ export function Button({
   style,
   textStyle,
 }: ButtonProps) {
+  const { tr } = useI18n();
   const showLoading = Boolean(activeIndicator);
 
   return (
@@ -60,7 +62,7 @@ export function Button({
           }
           style={[variant === "cta" && styles.ctaText, textStyle]}
         >
-          {title}
+          {tr(title)}
         </Typography>
       </View>
     </TouchableOpacity>

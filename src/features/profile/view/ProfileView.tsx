@@ -1,4 +1,5 @@
 import { Button, Switch } from "@/src/core/ui";
+import { useI18n } from "@/src/core/i18n";
 import {
   CameraSmallIcon,
   CheckGreenIcon,
@@ -66,6 +67,7 @@ export function ProfileView({
   onTermsPress,
   appVersion = "1.0.0",
 }: ProfileViewProps) {
+  const { tr } = useI18n();
   const [mealOfTheDayModalVisible, setMealOfTheDayModalVisible] = React.useState(false);
 
   return (
@@ -73,9 +75,9 @@ export function ProfileView({
       {/* Header */}
       <SafeAreaView edges={["top"]} style={styles.headerContainer}>
         <View style={styles.header}>
-          <Text style={styles.headerTitle}>Settings</Text>
+          <Text style={styles.headerTitle}>{tr("Settings")}</Text>
           <TouchableOpacity onPress={onLogOut} activeOpacity={0.7}>
-            <Text style={styles.logOutText}>Log Out</Text>
+            <Text style={styles.logOutText}>{tr("Log Out")}</Text>
           </TouchableOpacity>
         </View>
       </SafeAreaView>
@@ -116,14 +118,14 @@ export function ProfileView({
           </View>
           <View style={styles.userInfo}>
             <Text style={styles.userName}>
-              {isLoading ? "Carregando…" : userName || "User"}
+              {isLoading ? tr("Carregando…") : userName || tr("User")}
             </Text>
             <Text style={styles.userEmail}>
               {isLoading ? "…" : userEmail || ""}
             </Text>
             {!isLoading && (
               <TouchableOpacity onPress={onEditProfile} activeOpacity={0.7}>
-                <Text style={styles.editProfileText}>Edit Profile</Text>
+                <Text style={styles.editProfileText}>{tr("Edit Profile")}</Text>
               </TouchableOpacity>
             )}
           </View>
@@ -132,7 +134,7 @@ export function ProfileView({
         {/* Subscription / Upgrade banner – exibido apenas quando SHOW_UPGRADE_BANNER = true */}
         {SHOW_UPGRADE_BANNER && (
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>SUBSCRIPTION</Text>
+            <Text style={styles.sectionTitle}>{tr("SUBSCRIPTION")}</Text>
             <View style={styles.subscriptionCard}>
               <View style={styles.decorativeBlob}>
                 <View style={styles.decorativeBlobOuter} />
@@ -140,24 +142,24 @@ export function ProfileView({
                 <View style={styles.decorativeBlobInner} />
               </View>
               <View style={styles.subscriptionHeader}>
-                <Text style={styles.currentPlanText}>Current Plan</Text>
+                <Text style={styles.currentPlanText}>{tr("Current Plan")}</Text>
                 <View style={styles.planBadge}>
                   <Text style={styles.planBadgeText}>{currentPlan}</Text>
                 </View>
               </View>
-              <Text style={styles.premiumTitle}>Unlock Premium</Text>
+              <Text style={styles.premiumTitle}>{tr("Unlock Premium")}</Text>
               <View style={styles.featuresList}>
                 <View style={styles.featureItem}>
                   <CheckGreenIcon width={14} height={14} color="#22C55E" />
-                  <Text style={styles.featureText}>Unlimited Meal Plans</Text>
+                  <Text style={styles.featureText}>{tr("Unlimited Meal Plans")}</Text>
                 </View>
                 <View style={styles.featureItem}>
                   <CheckGreenIcon width={14} height={14} color="#22C55E" />
-                  <Text style={styles.featureText}>AI Recipe Generation</Text>
+                  <Text style={styles.featureText}>{tr("AI Recipe Generation")}</Text>
                 </View>
               </View>
               <Button
-                title="Upgrade to Pro"
+                title={tr("Upgrade to Pro")}
                 onPress={() => onUpgrade?.()}
                 variant="primary"
                 style={styles.upgradeButton}
@@ -169,9 +171,9 @@ export function ProfileView({
         {/* Food Preferences Section */}
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
-            <Text style={styles.sectionTitle}>FOOD PREFERENCES</Text>
+          <Text style={styles.sectionTitle}>{tr("FOOD PREFERENCES")}</Text>
             <TouchableOpacity onPress={onEditPreferences} activeOpacity={0.7}>
-              <Text style={styles.editText}>Edit</Text>
+              <Text style={styles.editText}>{tr("Edit")}</Text>
             </TouchableOpacity>
           </View>
           <View style={styles.preferencesContainer}>
@@ -200,7 +202,7 @@ export function ProfileView({
 
         {/* General Settings Section */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>GENERAL</Text>
+          <Text style={styles.sectionTitle}>{tr("GENERAL")}</Text>
           <View style={styles.settingsCard}>
             {/* Meal History */}
             <TouchableOpacity
@@ -211,7 +213,7 @@ export function ProfileView({
               <View style={styles.historyIconContainer}>
                 <HistoryIcon width={16} height={16} color="#3B82F6" />
               </View>
-              <Text style={styles.settingText}>Meal History</Text>
+              <Text style={styles.settingText}>{tr("Meal History")}</Text>
               <ChevronRightIcon width={16} height={16} color="#D1D5DB" />
             </TouchableOpacity>
 
@@ -225,7 +227,7 @@ export function ProfileView({
                 <View style={styles.historyIconContainer}>
                   <CheckGreenIcon width={16} height={16} color="#22C55E" />
                 </View>
-                <Text style={styles.settingText}>Gerenciar assinatura</Text>
+                <Text style={styles.settingText}>{tr("Gerenciar assinatura")}</Text>
                 <ChevronRightIcon width={16} height={16} color="#D1D5DB" />
               </TouchableOpacity>
             )}
@@ -237,7 +239,7 @@ export function ProfileView({
               </View>
               <View style={styles.settingContent}>
                 <View style={styles.settingTitleRow}>
-                  <Text style={styles.settingText}>Meal of the Day</Text>
+                  <Text style={styles.settingText}>{tr("Meal of the Day")}</Text>
                   <TouchableOpacity
                     hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                     onPress={() => setMealOfTheDayModalVisible(true)}
@@ -247,7 +249,7 @@ export function ProfileView({
                   </TouchableOpacity>
                 </View>
                 <Text style={styles.settingSubtext}>
-                  Daily notification at 5 PM
+                  {tr("Daily notification at 5 PM")}
                 </Text>
               </View>
               <Switch
@@ -262,14 +264,14 @@ export function ProfileView({
         <View style={styles.footer}>
           <View style={styles.footerLinks}>
             <TouchableOpacity onPress={onPrivacyPress} activeOpacity={0.7}>
-              <Text style={styles.footerLink}>Privacy Policy</Text>
+              <Text style={styles.footerLink}>{tr("Privacy Policy")}</Text>
             </TouchableOpacity>
-            <Text style={styles.footerSeparator}> and </Text>
+            <Text style={styles.footerSeparator}>{tr(" and ")}</Text>
             <TouchableOpacity onPress={onTermsPress} activeOpacity={0.7}>
-              <Text style={styles.footerLink}>Terms of Service</Text>
+              <Text style={styles.footerLink}>{tr("Terms of Service")}</Text>
             </TouchableOpacity>
           </View>
-          <Text style={styles.versionText}>Version {appVersion}</Text>
+          <Text style={styles.versionText}>{tr("Version")} {appVersion}</Text>
         </View>
       </ScrollView>
 
@@ -291,14 +293,14 @@ export function ProfileView({
               onPress={(e) => e.stopPropagation()}
               style={styles.modalCard}
             >
-              <Text style={styles.modalTitle}>Meal of the Day</Text>
+              <Text style={styles.modalTitle}>{tr("Meal of the Day")}</Text>
               <Text style={styles.modalBody}>
-                Quando ativado, você recebe uma notificação diária às 17h lembrando de conferir sua refeição do dia.
+                {tr("Quando ativado, você recebe uma notificação diária às 17h lembrando de conferir sua refeição do dia.")}
                 {"\n\n"}
-                Ao tocar na notificação, o app abre seu plano da semana, onde você vê a refeição sugerida para hoje. O plano é gerado a partir da sua lista de compras (em Home ou em Listas); esta opção só agenda o lembrete para você não esquecer de consultar o plano.
+                {tr("Ao tocar na notificação, o app abre seu plano da semana, onde você vê a refeição sugerida para hoje. O plano é gerado a partir da sua lista de compras (em Home ou em Listas); esta opção só agenda o lembrete para você não esquecer de consultar o plano.")}
               </Text>
               <Button
-                title="Entendi"
+                title={tr("Entendi")}
                 onPress={() => setMealOfTheDayModalVisible(false)}
                 variant="primary"
                 style={styles.modalButton}

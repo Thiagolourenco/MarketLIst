@@ -2,9 +2,12 @@ import { useSession } from "@/core/hooks/useSession";
 import { useCallback, useEffect, useState } from "react";
 import type { PurchasesPackage } from "react-native-purchases";
 import {
+  configureRevenueCat,
   getOfferings,
+  getCustomerInfo,
   getPurchasesErrorMessage,
   hasActiveEntitlement,
+  identifyRevenueCatUser,
   purchasePackage as purchasePackageRC,
   REVENUECAT_ENTITLEMENT_ID,
   restorePurchases as restorePurchasesRC,
@@ -33,8 +36,27 @@ export function usePaywallVM() {
   const [isLoadingOfferings, setIsLoadingOfferings] = useState(true);
   const [isPurchasing, setIsPurchasing] = useState(false);
   const [purchaseError, setPurchaseError] = useState<string | null>(null);
+  const [hasActiveSubscription, setHasActiveSubscription] = useState(false);
 
   const selectedPackage = offeringPackages.find((p) => p.plan === selectedPlan)?.package ?? null;
+
+  const resolveActiveCustomerInfo = useCallback(
+    async (initialCustomerInfo: Awaited<ReturnType<typeof getCustomerInfo>>) => {
+      if (hasActiveEntitlement(initialCustomerInfo)) return initialCustomerInfo;
+
+      // Sandbox/Test Store may delay entitlement propagation after purchase/restore.
+      for (let attempt = 0; attempt < 3; attempt += 1) {
+        await new Promise((r) => setTimeout(r, 1000));
+        const refreshedCustomerInfo = await getCustomerInfo();
+        if (hasActiveEntitlement(refreshedCustomerInfo)) {
+          return refreshedCustomerInfo;
+        }
+      }
+
+      return initialCustomerInfo;
+    },
+    [],
+  );
 
   useEffect(() => {
     let cancelled = false;
@@ -75,6 +97,20 @@ export function usePaywallVM() {
     (async () => {
       setIsLoadingOfferings(true);
       try {
+        const configured = await configureRevenueCat();
+        if (!configured) {
+          if (!cancelled) {
+            setPurchaseError("RevenueCat não configurado. Verifique as chaves no .env.");
+          }
+          return;
+        }
+        if (userId) {
+          await identifyRevenueCatUser(userId);
+        }
+        const customerInfo = await getCustomerInfo();
+        if (!cancelled) {
+          setHasActiveSubscription(hasActiveEntitlement(customerInfo));
+        }
         await loadOfferings();
       } catch (e) {
         if (!cancelled) console.warn("[PaywallVM] getOfferings error:", e);
@@ -85,7 +121,7 @@ export function usePaywallVM() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [userId]);
 
   const purchase = useCallback(async (): Promise<boolean> => {
     console.log("[PaywallVM] purchase() chamado. userId:", !!userId, "selectedPackage:", selectedPackage?.identifier);
@@ -101,7 +137,8 @@ export function usePaywallVM() {
     setPurchaseError(null);
     try {
       console.log("[PaywallVM] Iniciando compra do pacote:", selectedPackage.identifier);
-      const customerInfo = await purchasePackageRC(selectedPackage);
+      const purchaseCustomerInfo = await purchasePackageRC(selectedPackage);
+      const customerInfo = await resolveActiveCustomerInfo(purchaseCustomerInfo);
       const active = hasActiveEntitlement(customerInfo);
       console.log("[PaywallVM] Compra concluída. entitlement ativo:", active);
       if (active) {
@@ -109,9 +146,17 @@ export function usePaywallVM() {
         console.log("[PaywallVM] Supabase sincronizado. Assinatura ativa.");
         return true;
       }
-      console.warn("[PaywallVM] Compra ok mas entitlement '" + REVENUECAT_ENTITLEMENT_ID + "' inativo. No RevenueCat: Products devem estar ligados ao Entitlement 'pro'.");
+      console.warn(
+        "[PaywallVM] Compra ok mas entitlement '" +
+          REVENUECAT_ENTITLEMENT_ID +
+          "' inativo. No RevenueCat: Products devem estar ligados ao Entitlement '" +
+          REVENUECAT_ENTITLEMENT_ID +
+          "'.",
+      );
       setPurchaseError(
-        "Compra registrada, mas o acesso Pro não foi ativado. No RevenueCat, ligue os produtos ao entitlement 'pro'. Ou toque em Restaurar compras.",
+        "Compra registrada, mas o acesso Pro não foi ativado. No RevenueCat, ligue os produtos ao entitlement '" +
+          REVENUECAT_ENTITLEMENT_ID +
+          "'. Ou toque em Restaurar compras.",
       );
       return false;
     } catch (e: unknown) {
@@ -122,7 +167,7 @@ export function usePaywallVM() {
     } finally {
       setIsPurchasing(false);
     }
-  }, [userId, selectedPackage]);
+  }, [resolveActiveCustomerInfo, userId, selectedPackage]);
 
   const restore = useCallback(async (): Promise<boolean> => {
     console.log("[PaywallVM] restore() chamado. userId:", !!userId);
@@ -133,7 +178,8 @@ export function usePaywallVM() {
     setIsPurchasing(true);
     setPurchaseError(null);
     try {
-      const customerInfo = await restorePurchasesRC();
+      const restoreCustomerInfo = await restorePurchasesRC();
+      const customerInfo = await resolveActiveCustomerInfo(restoreCustomerInfo);
       const active = hasActiveEntitlement(customerInfo);
       console.log("[PaywallVM] Restore concluído. entitlement ativo:", active);
       if (active) {
@@ -151,7 +197,7 @@ export function usePaywallVM() {
     } finally {
       setIsPurchasing(false);
     }
-  }, [userId]);
+  }, [resolveActiveCustomerInfo, userId]);
 
   return {
     offeringPackages,
@@ -164,5 +210,6 @@ export function usePaywallVM() {
     purchase,
     restore,
     hasOfferings: offeringPackages.length > 0,
+    hasActiveSubscription,
   };
 }

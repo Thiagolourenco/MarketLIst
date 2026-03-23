@@ -1,4 +1,5 @@
 import { ArrowUpRightIcon } from "@/core/ui/icons";
+import { useI18n } from "@/src/core/i18n";
 import React from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
@@ -15,13 +16,14 @@ export function WeeklyPlanCard({
   completedMeals,
   onPress,
 }: WeeklyPlanCardProps) {
+  const { tr } = useI18n();
   const progressBase = completedMeals ?? currentDay;
   const progress = totalDays > 0 ? (progressBase / totalDays) * 100 : 0;
 
   const content = (
     <View style={styles.container}>
       <View style={styles.header}>
-        <Text style={styles.title}>Weekly Plan</Text>
+        <Text style={styles.title}>{tr("Weekly Plan")}</Text>
         <TouchableOpacity
           style={styles.iconButton}
           activeOpacity={0.7}
@@ -34,8 +36,8 @@ export function WeeklyPlanCard({
       </View>
 
       <View style={styles.daySection}>
-        <Text style={styles.dayText}>Day {currentDay}</Text>
-        <Text style={styles.progressText}>of {totalDays} days planned</Text>
+        <Text style={styles.dayText}>{tr("Day")} {currentDay}</Text>
+        <Text style={styles.progressText}>{tr("of")} {totalDays} {tr("days planned")}</Text>
       </View>
 
       <View style={styles.progressBarWrapper}>

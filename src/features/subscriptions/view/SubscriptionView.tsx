@@ -1,10 +1,12 @@
 import React from 'react';
 import { StyleSheet, View, Text } from 'react-native';
+import { useI18n } from '@/src/core/i18n';
 
 export function SubscriptionView() {
+  const { tr } = useI18n();
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Subscription View</Text>
+      <Text style={styles.title}>{tr("Subscription View")}</Text>
     </View>
   );
 }

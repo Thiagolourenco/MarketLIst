@@ -9,6 +9,7 @@ import {
   StarIcon,
   TimerIcon,
 } from "@/core/ui/icons";
+import { useI18n } from "@/src/core/i18n";
 import { Image } from "expo-image";
 import React, { useState } from "react";
 import {
@@ -57,6 +58,7 @@ export function RecipeDetailsView({
   onFavorite,
   onStartCooking,
 }: RecipeDetailsViewProps) {
+  const { tr } = useI18n();
   const [isFavorite, setIsFavorite] = useState(false);
 
   const handleFavorite = () => {
@@ -153,7 +155,7 @@ export function RecipeDetailsView({
               <View style={styles.aiTipHeader}>
                 <View style={styles.aiTipHeaderLeft}>
                   <ChefHatIcon width={14} height={14} color="#34C759" />
-                  <Text style={styles.aiTipTitle}>AI Chef Tip</Text>
+                  <Text style={styles.aiTipTitle}>{tr("AI Chef Tip")}</Text>
                 </View>
                 <SparklesIcon width={16} height={16} color="#34C759" />
               </View>
@@ -165,7 +167,7 @@ export function RecipeDetailsView({
 
           {/* Ingredients Section */}
           <View style={styles.ingredientsSection}>
-            <Text style={styles.sectionTitle}>Ingredients</Text>
+            <Text style={styles.sectionTitle}>{tr("Ingredients")}</Text>
             {ingredients.map((ingredient, index) => (
               <View key={index} style={styles.ingredientItem}>
                 <Text style={styles.ingredientName}>{ingredient.name}</Text>
@@ -186,7 +188,7 @@ export function RecipeDetailsView({
             onPress={onStartCooking}
             activeOpacity={0.8}
           >
-            <Text style={styles.startCookingText}>Start Cooking Mode</Text>
+            <Text style={styles.startCookingText}>{tr("Start Cooking Mode")}</Text>
             <View style={styles.playIconContainer}>
               <PlayIcon width={20} height={20} color="white" />
             </View>

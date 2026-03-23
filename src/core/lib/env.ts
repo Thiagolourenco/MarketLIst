@@ -12,5 +12,14 @@ export const SUPABASE_ANON_KEY =
   "";
 
 if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
-  throw new Error("Missing Supabase environment variables");
+  throw new Error(
+    [
+      "Supabase não configurado: faltam variáveis de ambiente.",
+      "Crie um arquivo .env na raiz do projeto com:",
+      "  EXPO_PUBLIC_SUPABASE_URL=https://xxxx.supabase.co",
+      "  EXPO_PUBLIC_SUPABASE_KEY=<anon key>  (ou EXPO_PUBLIC_SUPABASE_ANON_KEY)",
+      "Copie de .env.example e preencha. Veja docs/ENV.md.",
+      "Depois reinicie o bundler (pare e rode npx expo start de novo).",
+    ].join("\n"),
+  );
 }

@@ -1,4 +1,5 @@
 import { ArrowRightIcon, TimerIcon } from "@/core/ui/icons";
+import { useI18n } from "@/src/core/i18n";
 import { Image } from "expo-image";
 import React from "react";
 import {
@@ -30,6 +31,7 @@ export function TodayMealCard({
   onPress,
   onStartCooking,
 }: TodayMealCardProps) {
+  const { tr } = useI18n();
   if (__DEV__) {
     console.log("[TodayMealCard]", title, "imageUrl:", imageUrl ?? "null", "imageSource:", !!imageSource);
   }
@@ -74,7 +76,7 @@ export function TodayMealCard({
           onPress={onStartCooking}
           activeOpacity={0.8}
         >
-          <Text style={styles.startCookingText}>Start Cooking</Text>
+          <Text style={styles.startCookingText}>{tr("Start Cooking")}</Text>
           <ArrowRightIcon width={16} height={16} color="#FFFFFF" />
         </TouchableOpacity>
       </View>

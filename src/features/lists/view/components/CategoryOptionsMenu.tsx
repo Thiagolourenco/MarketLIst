@@ -1,5 +1,6 @@
 import React from "react";
 import { Modal, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { useI18n } from "@/src/core/i18n";
 
 interface CategoryOptionsMenuProps {
   visible: boolean;
@@ -18,6 +19,7 @@ function MenuContent({
   onClose: () => void;
   onRemove: () => void;
 }) {
+  const { tr } = useI18n();
   const handleRemove = () => {
     onRemove();
     onClose();
@@ -37,8 +39,8 @@ function MenuContent({
             onPress={handleRemove}
             activeOpacity={0.7}
           >
-            <Text style={styles.optionTitle}>Remover categoria</Text>
-            <Text style={styles.tooltip}>{TOOLTIP}</Text>
+            <Text style={styles.optionTitle}>{tr("Remover categoria")}</Text>
+            <Text style={styles.tooltip}>{tr(TOOLTIP)}</Text>
           </TouchableOpacity>
         </View>
       </View>

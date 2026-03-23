@@ -1,6 +1,7 @@
 import React from "react";
 import { StyleSheet, Text, TouchableOpacity } from "react-native";
 import { SparklesIcon } from "@/src/core/ui/icons";
+import { useI18n } from "@/src/core/i18n";
 
 interface GenerateMealPlanButtonProps {
   onPress: () => void;
@@ -9,6 +10,7 @@ interface GenerateMealPlanButtonProps {
 export function GenerateMealPlanButton({
   onPress,
 }: GenerateMealPlanButtonProps) {
+  const { tr } = useI18n();
   return (
     <TouchableOpacity
       style={styles.container}
@@ -16,7 +18,7 @@ export function GenerateMealPlanButton({
       activeOpacity={0.8}
     >
       <SparklesIcon width={20} height={20} color="#FFFFFF" />
-      <Text style={styles.text}>Generate Meal Plan</Text>
+      <Text style={styles.text}>{tr("Generate Meal Plan")}</Text>
     </TouchableOpacity>
   );
 }

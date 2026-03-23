@@ -1,4 +1,5 @@
 import { FABButton } from "@/src/core/ui";
+import { useI18n } from "@/src/core/i18n";
 import { FOOD_PREFERENCES_CATALOG } from "@/src/features/profile/data/foodPreferencesCatalog";
 import { usePreferencesVM } from "@/src/features/profile/view-model/usePreferencesVM";
 import { useWeekPlanVM } from "@/src/features/meal-plans/view-model/useWeekPlanVM";
@@ -24,6 +25,7 @@ type CreateListCategory = {
 };
 
 export function HomeScreenView() {
+  const { tr } = useI18n();
   const { lists, createError, createList, refresh, isLoading: isListsLoading } = useHomeVM();
   const { plan, isLoading: isWeekLoading } = useWeekPlanVM();
   const { preferences, isLoading: isPrefsLoading, addPreference } = usePreferencesVM();
@@ -113,13 +115,13 @@ export function HomeScreenView() {
           {isLoading ? (
             <View style={styles.cardsLoadingContainer}>
               <ActivityIndicator size="small" color="#34C759" />
-              <Text style={styles.cardsLoadingText}>Carregando informacoes...</Text>
+              <Text style={styles.cardsLoadingText}>{tr("Carregando informacoes...")}</Text>
             </View>
           ) : todayMeal && plan ? (
             <>
               <MealCard
                 title={todayMeal.title}
-                footerText={`${todayMeal.prepTimeMinutes} min • ${todayMeal.mealType === "lunch" ? "Lunch" : "Dinner"}`}
+                footerText={`${todayMeal.prepTimeMinutes} min • ${todayMeal.mealType === "lunch" ? tr("Lunch") : tr("Dinner")}`}
                 imageUrl={todayMeal.imageUrl}
                 showTodayBadge={true}
                 onPress={() => router.push(`/(app)/recipe/cook/${todayMeal.id}`)}
@@ -134,7 +136,7 @@ export function HomeScreenView() {
           ) : (
             <View style={styles.cardsEmptyContainer}>
               <Text style={styles.cardsEmptyText}>
-                Ainda nao existe plano semanal gerado.
+                {tr("Ainda nao existe plano semanal gerado.")}
               </Text>
             </View>
           )}
@@ -146,10 +148,10 @@ export function HomeScreenView() {
               <Text style={styles.preferencesBannerEmoji}>🥗</Text>
               <View style={styles.preferencesBannerText}>
                 <Text style={styles.preferencesBannerTitle}>
-                  Personalize seus pratos
+                  {tr("Personalize seus pratos")}
                 </Text>
                 <Text style={styles.preferencesBannerSubtitle}>
-                  Adicione suas preferências e a IA vai gerar receitas sob medida para você.
+                  {tr("Adicione suas preferências e a IA vai gerar receitas sob medida para você.")}
                 </Text>
               </View>
             </View>
@@ -159,7 +161,7 @@ export function HomeScreenView() {
                 onPress={() => router.push("/(app)/settings/preferences")}
                 activeOpacity={0.8}
               >
-                <Text style={styles.preferencesBannerButtonText}>Configurar</Text>
+                <Text style={styles.preferencesBannerButtonText}>{tr("Configurar")}</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 style={styles.preferencesBannerDismiss}

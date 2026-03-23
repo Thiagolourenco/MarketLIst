@@ -1,9 +1,13 @@
 export const APP_NAME = 'ListByMarket';
 
-/** URLs para links legais (Settings). Substitua pelos links reais quando tiver. */
+/**
+ * URLs para Política de Privacidade e Termos (Settings + Paywall).
+ * Site: https://market-list-site.vercel.app/
+ * Ver docs/LANCAMENTO_CHECKLIST.md.
+ */
 export const LEGAL_URLS = {
-  PRIVACY_POLICY: 'https://example.com/privacy',
-  TERMS_OF_SERVICE: 'https://example.com/terms',
+  PRIVACY_POLICY: 'https://market-list-site.vercel.app/privacy',
+  TERMS_OF_SERVICE: 'https://market-list-site.vercel.app/terms',
 } as const;
 
 export const ROUTES = {

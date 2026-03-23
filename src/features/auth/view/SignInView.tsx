@@ -1,5 +1,13 @@
 import { useToast } from "@/core/context/ToastContext";
+import { supabase } from "@/core/lib/supabase";
+import { useI18n } from "@/src/core/i18n";
 import { logSignIn } from "@/src/core/analytics";
+import {
+  configureRevenueCat,
+  getCustomerInfo,
+  hasActiveEntitlement,
+  identifyRevenueCatUser,
+} from "@/src/features/subscriptions/data/revenueCatService";
 import { Button, Input, Typography } from "@/src/core/ui";
 import {
   AppleIcon,
@@ -12,6 +20,7 @@ import {
 import { router } from "expo-router";
 import React, { useState } from "react";
 import {
+  ActivityIndicator,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -26,20 +35,58 @@ export function SignInView() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [isResolvingAccess, setIsResolvingAccess] = useState(false);
   const { signIn, isLoading, error } = useAuthVM();
   const toast = useToast();
+  const { t } = useI18n();
 
   const handleSignIn = async () => {
     const result = await signIn(email, password);
     if (result.success) {
       logSignIn("email");
-      toast.success("Login realizado com sucesso!");
-      setTimeout(() => router.replace("/(app)/paywall"), 500);
+      toast.success(t("auth.signIn.success"));
+      setIsResolvingAccess(true);
+      try {
+        const { data } = await supabase.auth.getSession();
+        const userId = data.session?.user?.id ?? null;
+
+        if (!userId) {
+          router.replace("/(app)/paywall");
+          return;
+        }
+
+        const configured = await configureRevenueCat();
+        if (!configured) {
+          router.replace("/(app)/paywall");
+          return;
+        }
+
+        await identifyRevenueCatUser(userId);
+        const customerInfo = await getCustomerInfo();
+        const hasSubscription = hasActiveEntitlement(customerInfo);
+
+        router.replace(hasSubscription ? "/(app)/home" : "/(app)/paywall");
+      } catch (e) {
+        console.warn("[SignIn] post-login subscription gate error:", e);
+        router.replace("/(app)/paywall");
+      } finally {
+        setIsResolvingAccess(false);
+      }
     } else if (result.error) {
       console.log("result.error", result.error);
       toast.error(result.error);
     }
   };
+
+  if (isResolvingAccess) {
+    return (
+      <SafeAreaView style={styles.loadingGateContainer} edges={["top", "bottom"]}>
+        <View style={styles.loadingGateContent}>
+          <ActivityIndicator size="large" color="#FFFFFF" style={styles.loadingGateSpinner} />
+        </View>
+      </SafeAreaView>
+    );
+  }
 
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
@@ -62,16 +109,16 @@ export function SignInView() {
 
           {/* Welcome Message */}
           <Typography variant="title" style={styles.welcomeTitle}>
-            Welcome Back
+            {t("auth.signIn.welcomeTitle")}
           </Typography>
           <Typography variant="description" style={styles.subtitle}>
-            Sign in to continue your meal planning.
+            {t("auth.signIn.subtitle")}
           </Typography>
 
           {/* Input Fields */}
           <View style={styles.inputsContainer}>
             <Input
-              label="Email Address"
+              label={t("auth.signIn.emailLabel")}
               placeholder="hello@example.com"
               value={email}
               onChangeText={setEmail}
@@ -83,8 +130,8 @@ export function SignInView() {
             />
 
             <Input
-              label="Password"
-              placeholder="Enter your password"
+              label={t("auth.signIn.passwordLabel")}
+              placeholder={t("auth.signIn.passwordPlaceholder")}
               value={password}
               onChangeText={setPassword}
               secureTextEntry={!showPassword}
@@ -108,14 +155,14 @@ export function SignInView() {
               activeOpacity={0.7}
             >
               <Typography variant="caption" style={styles.forgotPassword}>
-                Forgot Password?
+                {t("auth.signIn.forgotPassword")}
               </Typography>
             </TouchableOpacity>
           </View>
 
           {/* Log In Button */}
           <Button
-            title="Log In"
+            title={t("auth.signIn.loginButton")}
             onPress={handleSignIn}
             disabled={isLoading || !email || !password}
             activeIndicator={isLoading}
@@ -127,7 +174,7 @@ export function SignInView() {
             <View style={styles.orContainer}>
               <View style={styles.orLine} />
               <Typography variant="caption" style={styles.orText}>
-                Or continue with
+                {t("auth.signIn.orContinueWith")}
               </Typography>
               <View style={styles.orLine} />
             </View>
@@ -150,14 +197,14 @@ export function SignInView() {
           {/* Sign Up Link */}
           <View style={styles.signUpContainer}>
             <Typography variant="caption" style={styles.signUpText}>
-              Don&apos;t have an account?{" "}
+              {t("auth.signIn.noAccount")}{" "}
             </Typography>
             <TouchableOpacity
               onPress={() => router.push("/(auth)/sign-up")}
               activeOpacity={0.7}
             >
               <Typography variant="caption" style={styles.signUpLink}>
-                Sign Up
+                {t("auth.signIn.signUp")}
               </Typography>
             </TouchableOpacity>
           </View>
@@ -169,6 +216,19 @@ export function SignInView() {
 }
 
 const styles = StyleSheet.create({
+  loadingGateContainer: {
+    flex: 1,
+    backgroundColor: "#22c55e",
+  },
+  loadingGateContent: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    paddingHorizontal: 24,
+  },
+  loadingGateSpinner: {
+    marginBottom: 14,
+  },
   container: {
     flex: 1,
     backgroundColor: "#FAFAF9",

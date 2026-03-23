@@ -1,4 +1,5 @@
 import { logPreferencesCompleted } from "@/src/core/analytics";
+import { useI18n } from "@/src/core/i18n";
 import { Button } from "@/src/core/ui";
 import { FOOD_PREFERENCES_CATALOG } from "@/src/features/profile/data/foodPreferencesCatalog";
 import { usePreferencesVM } from "@/src/features/profile/view-model/usePreferencesVM";
@@ -15,6 +16,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 
 export function PreferencesSetupView() {
+  const { tr, t } = useI18n();
   const { savePreferences, isLoading, isSaving, maxPreferences, error } = usePreferencesVM();
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [saveError, setSaveError] = useState<string | null>(null);
@@ -36,7 +38,7 @@ export function PreferencesSetupView() {
         .filter(Boolean) as { id: string; label: string; color: string; bgColor: string }[];
       const ok = await savePreferences(items);
       if (!ok) {
-        setSaveError("Não foi possível salvar. Verifique a conexão e tente novamente.");
+        setSaveError(tr("Não foi possível salvar. Verifique a conexão e tente novamente."));
         return;
       }
     }
@@ -53,7 +55,7 @@ export function PreferencesSetupView() {
     return (
       <View style={styles.centered}>
         <ActivityIndicator size="large" color="#34C759" />
-        <Text style={styles.loadingText}>Carregando…</Text>
+        <Text style={styles.loadingText}>{tr("Carregando…")}</Text>
       </View>
     );
   }
@@ -66,11 +68,9 @@ export function PreferencesSetupView() {
         showsVerticalScrollIndicator={false}
       >
         <Text style={styles.emoji}>🥗</Text>
-        <Text style={styles.title}>Qual seu estilo de alimentação?</Text>
+        <Text style={styles.title}>{tr("Qual seu estilo de alimentação?")}</Text>
         <Text style={styles.description}>
-          Selecione suas preferências alimentares para que a IA monte planos
-          semanais sob medida para você. Você pode alterar isso a qualquer
-          momento nas Configurações.
+          {tr("Selecione suas preferências alimentares para que a IA monte planos semanais sob medida para você. Você pode alterar isso a qualquer momento nas Configurações.")}
         </Text>
 
         <View style={styles.chipsGrid}>
@@ -98,7 +98,7 @@ export function PreferencesSetupView() {
                     { color: isSelected ? pref.color : "#6B7280" },
                   ]}
                 >
-                  {pref.label}
+                  {t(pref.labelKey)}
                 </Text>
                 {isSelected && (
                   <Text style={[styles.chipCheck, { color: pref.color }]}>
@@ -112,11 +112,11 @@ export function PreferencesSetupView() {
 
         {selectedIds.length > 0 ? (
           <Text style={styles.hint}>
-            {selectedIds.length} / {maxPreferences} preferências selecionadas
+            {selectedIds.length} / {maxPreferences} {tr("preferências selecionadas")}
           </Text>
         ) : (
           <Text style={styles.hint}>
-            Você pode pular e configurar depois em Configurações.
+            {tr("Você pode pular e configurar depois em Configurações.")}
           </Text>
         )}
 

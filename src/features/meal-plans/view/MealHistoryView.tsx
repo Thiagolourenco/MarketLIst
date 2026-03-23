@@ -1,4 +1,5 @@
 import { BackArrowIcon, CheckGreenIcon, HistoryIcon } from "@/src/core/ui/icons";
+import { useI18n } from "@/src/core/i18n";
 import { formatShortDate } from "@/src/shared/utils/format";
 import type { MealHistoryItem } from "../data/MealPlansRepository";
 import { router } from "expo-router";
@@ -34,6 +35,7 @@ export function MealHistoryView({
   error,
   onMealPress,
 }: MealHistoryViewProps) {
+  const { tr } = useI18n();
   const renderItem = ({ item }: { item: MealHistoryItem }) => (
     <MealHistoryCard
       title={item.title}
@@ -55,12 +57,12 @@ export function MealHistoryView({
             >
               <BackArrowIcon width={24} height={24} color="#1F2925" />
             </TouchableOpacity>
-            <Text style={styles.title}>Meal History</Text>
+            <Text style={styles.title}>{tr("Meal History")}</Text>
             <View style={styles.headerSpacer} />
           </View>
           <View style={styles.loadingBox}>
             <ActivityIndicator size="large" color="#34C759" />
-            <Text style={styles.loadingText}>Carregando histórico…</Text>
+            <Text style={styles.loadingText}>{tr("Carregando histórico…")}</Text>
           </View>
         </SafeAreaView>
       </View>
@@ -78,7 +80,7 @@ export function MealHistoryView({
           >
             <BackArrowIcon width={24} height={24} color="#1F2925" />
           </TouchableOpacity>
-          <Text style={styles.title}>Meal History</Text>
+          <Text style={styles.title}>{tr("Meal History")}</Text>
           <View style={styles.headerSpacer} />
         </View>
 
@@ -89,9 +91,9 @@ export function MealHistoryView({
                 <CheckGreenIcon width={22} height={22} color="#22C55E" />
               </View>
               <View style={styles.introTextContainer}>
-                <Text style={styles.introTitle}>Refeições concluídas</Text>
+                <Text style={styles.introTitle}>{tr("Refeições concluídas")}</Text>
                 <Text style={styles.description}>
-                  Refeições que você já fez. Toque para ver a receita novamente.
+                  {tr("Refeições que você já fez. Toque para ver a receita novamente.")}
                 </Text>
               </View>
             </View>
@@ -108,9 +110,9 @@ export function MealHistoryView({
               <View style={styles.emptyIconContainer}>
                 <HistoryIcon width={40} height={40} color="#9CA3AF" />
               </View>
-              <Text style={styles.emptyTitle}>Nenhuma refeição concluída</Text>
+              <Text style={styles.emptyTitle}>{tr("Nenhuma refeição concluída")}</Text>
               <Text style={styles.emptyText}>
-                Marque as refeições como feitas ao cozinhar para vê-las aqui.
+                {tr("Marque as refeições como feitas ao cozinhar para vê-las aqui.")}
               </Text>
             </View>
           ) : (

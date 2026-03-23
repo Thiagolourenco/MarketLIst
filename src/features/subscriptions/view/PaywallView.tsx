@@ -1,4 +1,5 @@
 import { Button, Typography } from "@/src/core/ui";
+import { useI18n } from "@/src/core/i18n";
 import {
   BookmarkIcon,
   CameraIcon,
@@ -50,6 +51,7 @@ const features: FeatureItem[] = [
 ];
 
 export function PaywallView() {
+  const { tr } = useI18n();
   const toast = useToast();
   const {
     offeringPackages,
@@ -61,6 +63,7 @@ export function PaywallView() {
     purchase,
     restore,
     hasOfferings,
+    hasActiveSubscription,
   } = usePaywallVM();
 
   const handleSelectPlan = (plan: "annual" | "monthly") => {
@@ -105,6 +108,11 @@ export function PaywallView() {
     logPaywallView();
   }, []);
 
+  useEffect(() => {
+    if (!hasActiveSubscription) return;
+    router.replace("/(app)/home");
+  }, [hasActiveSubscription]);
+
   const handleStartTrial = async () => {
     console.log("[Paywall] CTA pressionado. hasOfferings:", hasOfferings, "selectedPlan:", selectedPlan);
     if (hasOfferings) {
@@ -112,13 +120,13 @@ export function PaywallView() {
       console.log("[Paywall] Resultado da compra:", success);
       if (success) {
         logSubscriptionStart(selectedPlan);
-        toast.success("Plano assinado com sucesso!");
+        toast.success(tr("Plano assinado com sucesso!"));
         setShowSuccess(true);
         return;
       }
       return;
     }
-    router.replace("/(app)/preferences-setup");
+    toast.error("Planos indisponíveis no momento. Tente novamente em alguns segundos.");
   };
 
   const handleRestore = async () => {
@@ -126,7 +134,7 @@ export function PaywallView() {
     const success = await restore();
     console.log("[Paywall] Resultado do restore:", success);
     if (success) {
-      toast.success("Assinatura restaurada com sucesso!");
+      toast.success(tr("Assinatura restaurada com sucesso!"));
       setShowSuccess(true);
     }
   };
@@ -142,12 +150,12 @@ export function PaywallView() {
             <Animated.View style={[styles.successCheckWrap, animatedCheckStyle]}>
               <Text style={styles.successEmoji}>✓</Text>
             </Animated.View>
-            <Text style={styles.successTitle}>Obrigado por assinar!</Text>
-            <Text style={styles.successSubtitle}>Bem-vindo ao Pro 🎉</Text>
+            <Text style={styles.successTitle}>{tr("Obrigado por assinar!")}</Text>
+            <Text style={styles.successSubtitle}>{tr("Bem-vindo ao Pro 🎉")}</Text>
             <Text style={styles.successMessage}>
-              Agora vamos configurar suas preferências alimentares para personalizar suas receitas.
+              {tr("Agora vamos configurar suas preferências alimentares para personalizar suas receitas.")}
             </Text>
-            <Text style={styles.successHint}>Redirecionando…</Text>
+            <Text style={styles.successHint}>{tr("Redirecionando…")}</Text>
           </Animated.View>
         </View>
       </Modal>
@@ -168,13 +176,12 @@ export function PaywallView() {
 
           {/* Title */}
           <Typography variant="title" style={styles.title}>
-            Unlock Your Smart Kitchen
+            {tr("Unlock Your Smart Kitchen")}
           </Typography>
 
           {/* Description */}
           <Typography variant="description" style={styles.description}>
-            Go Pro to save time, reduce food waste, and enjoy endless meal
-            inspiration.
+            {tr("Go Pro to save time, reduce food waste, and enjoy endless meal inspiration.")}
           </Typography>
 
           {/* Features List */}
@@ -194,7 +201,7 @@ export function PaywallView() {
             {isLoadingOfferings ? (
               <View style={styles.plansLoading}>
                 <ActivityIndicator size="small" color="#34C759" />
-                <Text style={styles.plansLoadingText}>Carregando planos…</Text>
+                <Text style={styles.plansLoadingText}>{tr("Carregando planos…")}</Text>
               </View>
             ) : hasOfferings && offeringPackages.length > 0 ? (
               offeringPackages.map((opt) => (
@@ -213,7 +220,7 @@ export function PaywallView() {
             ) : (
               <>
                 <PlanCard
-                  title="Annual Plan"
+                  title={tr("Annual Plan")}
                   price={getDisplayPriceBRL("annual")}
                   period="year"
                   discount={DISPLAY_ANNUAL_DISCOUNT}
@@ -222,7 +229,7 @@ export function PaywallView() {
                   onPress={() => handleSelectPlan("annual")}
                 />
                 <PlanCard
-                  title="Monthly Plan"
+                  title={tr("Monthly Plan")}
                   price={getDisplayPriceBRL("monthly")}
                   period="month"
                   isSelected={selectedPlan === "monthly"}
@@ -240,7 +247,7 @@ export function PaywallView() {
 
           {/* CTA Button */}
           <Button
-            title={hasOfferings ? "Start My 7-Day Free Trial" : "Continuar"}
+            title={hasOfferings ? tr("Start My 7-Day Free Trial") : tr("Continuar")}
             onPress={handleStartTrial}
             variant="cta"
             style={styles.ctaButton}
@@ -254,7 +261,7 @@ export function PaywallView() {
               disabled={isPurchasing}
               activeOpacity={0.7}
             >
-              <Typography style={styles.restoreText}>Restaurar compras</Typography>
+              <Typography style={styles.restoreText}>{tr("Restaurar compras")}</Typography>
             </TouchableOpacity>
           ) : null}
 
@@ -265,11 +272,11 @@ export function PaywallView() {
             </Typography>
             <View style={styles.legalLinks}>
               <TouchableOpacity onPress={openTerms} activeOpacity={0.7}>
-                <Typography style={styles.legalLink}>Terms</Typography>
+                <Typography style={styles.legalLink}>{tr("Terms")}</Typography>
               </TouchableOpacity>
               <Typography style={styles.legalSeparator}> & </Typography>
               <TouchableOpacity onPress={openPrivacy} activeOpacity={0.7}>
-                <Typography style={styles.legalLink}>Privacy Policy</Typography>
+                <Typography style={styles.legalLink}>{tr("Privacy Policy")}</Typography>
               </TouchableOpacity>
               <Typography style={styles.legalSeparator}>.</Typography>
             </View>

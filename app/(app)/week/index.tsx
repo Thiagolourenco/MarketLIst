@@ -1,10 +1,12 @@
 import { WeekPlanView } from "@/src/features/meal-plans/view/WeekPlanView";
 import { useWeekPlanVM } from "@/src/features/meal-plans/view-model/useWeekPlanVM";
+import { useI18n } from "@/src/core/i18n";
 import { format } from "date-fns";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
 
 export default function WeekScreen() {
+  const { tr } = useI18n();
   const router = useRouter();
   const { nextMealId } = useLocalSearchParams<{ nextMealId?: string | string[] }>();
   const normalizedNextMealId = Array.isArray(nextMealId) ? nextMealId[0] : nextMealId;
@@ -17,7 +19,7 @@ export default function WeekScreen() {
     title: meal.title,
     day: dayLabel(meal.dayIndex),
     prepTime: `${meal.prepTimeMinutes} min`,
-    tags: [meal.mealType === "lunch" ? "Lunch" : "Dinner"],
+    tags: [meal.mealType === "lunch" ? tr("Lunch") : tr("Dinner")],
     imageUrl: meal.imageUrl,
   }));
 
@@ -46,9 +48,9 @@ export default function WeekScreen() {
   if (!plan || !todayMeal) {
     return (
       <View style={styles.center}>
-        <Text style={styles.emptyTitle}>Nenhum plano gerado ainda</Text>
+        <Text style={styles.emptyTitle}>{tr("Nenhum plano gerado ainda")}</Text>
         <Text style={styles.emptyText}>
-          Abra uma lista de compras e toque em Generate Meal Plan.
+          {tr("Abra uma lista de compras e toque em Generate Meal Plan.")}
         </Text>
       </View>
     );
@@ -60,7 +62,7 @@ export default function WeekScreen() {
       todayMeal={{
         id: todayMeal.id,
         title: todayMeal.title,
-        description: todayMeal.summary || "Receita gerada com base na sua lista",
+        description: todayMeal.summary || tr("Receita gerada com base na sua lista"),
         prepTime: `${todayMeal.prepTimeMinutes} min`,
         mealType: todayMeal.mealType,
         imageUrl: todayMeal.imageUrl,

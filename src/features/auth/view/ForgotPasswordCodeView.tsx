@@ -1,4 +1,5 @@
 import { useToast } from "@/core/context/ToastContext";
+import { useI18n } from "@/src/core/i18n";
 import { Button, Typography } from "@/src/core/ui";
 import { BackArrowIcon } from "@/src/core/ui/icons";
 import { router, useLocalSearchParams } from "expo-router";
@@ -36,6 +37,7 @@ export function ForgotPasswordCodeView() {
   const inputRef = useRef<TextInput>(null);
   const { verifyOtpRecovery, requestPasswordReset, isLoading, error } = useAuthVM();
   const toast = useToast();
+  const { t } = useI18n();
 
   useEffect(() => {
     if (email && email.includes("@")) {
@@ -59,7 +61,7 @@ export function ForgotPasswordCodeView() {
     if (resendCooldown > 0 || isLoading) return;
     const result = await requestPasswordReset(email);
     if (result.success) {
-      toast.success("Código reenviado para seu email.");
+      toast.success(t("auth.forgotPassword.codeSentSuccess"));
       setResendCooldown(RESEND_COOLDOWN_SEC);
     } else if (result.error) {
       toast.error(result.error);
@@ -72,7 +74,7 @@ export function ForgotPasswordCodeView() {
     const result = await verifyOtpRecovery(email, code);
     if (result.success) {
       console.log("[ForgotPasswordCode] Código válido, navegando para reset-password");
-      toast.success("Código validado! Defina sua nova senha.");
+      toast.success(t("auth.forgotPasswordCode.codeValidatedSuccess"));
       router.replace("/(auth)/reset-password");
     } else {
       console.log("[ForgotPasswordCode] Validação falhou:", result.error);
@@ -113,10 +115,10 @@ export function ForgotPasswordCodeView() {
         >
           <View style={styles.content}>
             <Typography variant="title" style={styles.title}>
-              Digite o código de verificação
+              {t("auth.forgotPasswordCode.title")}
             </Typography>
             <Typography variant="description" style={styles.subtitle}>
-              Verifique seu email com o código de 8 dígitos que enviamos. O código expira em 30 minutos.
+              {t("auth.forgotPasswordCode.subtitle")}
             </Typography>
 
             <TouchableOpacity
@@ -174,7 +176,7 @@ export function ForgotPasswordCodeView() {
               maxLength={CODE_LENGTH}
               autoFocus
               style={styles.hiddenInput}
-              accessibilityLabel="Código de 8 dígitos"
+              accessibilityLabel={t("auth.forgotPasswordCode.accessibilityLabel")}
             />
             {error ? (
               <Typography variant="caption" style={styles.errorText}>
@@ -184,7 +186,7 @@ export function ForgotPasswordCodeView() {
 
             <View style={styles.resendRow}>
               <Typography variant="caption" style={styles.resendLabel}>
-                Não recebeu o código?{" "}
+                {t("auth.forgotPasswordCode.notReceivedCode")}{" "}
               </Typography>
               <TouchableOpacity
                 onPress={handleResend}
@@ -198,13 +200,15 @@ export function ForgotPasswordCodeView() {
                     (resendCooldown > 0 || isLoading) && styles.resendLinkDisabled,
                   ]}
                 >
-                  {resendCooldown > 0 ? `Reenviar em ${resendCooldown}s` : "Reenviar"}
+                  {resendCooldown > 0
+                    ? t("auth.forgotPasswordCode.resendIn", { seconds: resendCooldown })
+                    : t("auth.forgotPasswordCode.resend")}
                 </Typography>
               </TouchableOpacity>
             </View>
 
             <Button
-              title="Validar"
+              title={t("auth.forgotPasswordCode.validate")}
               onPress={handleSubmit}
               disabled={!canVerify || isLoading}
               activeIndicator={isLoading}

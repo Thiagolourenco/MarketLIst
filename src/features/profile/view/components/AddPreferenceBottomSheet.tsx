@@ -1,4 +1,6 @@
 import { BottomSheet } from "@/src/core/ui/BottomSheet";
+import { useI18n } from "@/src/core/i18n";
+import type { TranslationKey } from "@/src/core/i18n/translations";
 import { FOOD_PREFERENCES_CATALOG } from "../../data/foodPreferencesCatalog";
 import React from "react";
 import {
@@ -15,6 +17,7 @@ const { height: SCREEN_HEIGHT } = Dimensions.get("window");
 export interface FoodPreferenceItem {
   id: string;
   label: string;
+  labelKey: TranslationKey;
   color: string;
   bgColor: string;
 }
@@ -32,6 +35,7 @@ export function AddPreferenceBottomSheet({
   selectedIds,
   onSelect,
 }: AddPreferenceBottomSheetProps) {
+  const { tr, t } = useI18n();
   const available = FOOD_PREFERENCES_CATALOG.filter(
     (p) => !selectedIds.includes(p.id),
   );
@@ -43,14 +47,14 @@ export function AddPreferenceBottomSheet({
       snapPoints={[Math.min(SCREEN_HEIGHT * 0.5, 400)]}
     >
       <View style={styles.content}>
-        <Text style={styles.title}>Adicionar preferência</Text>
+        <Text style={styles.title}>{tr("Adicionar preferência")}</Text>
         <Text style={styles.subtitle}>
-          Escolha uma preferência para influenciar os pratos gerados na IA
+          {tr("Escolha uma preferência para influenciar os pratos gerados na IA")}
         </Text>
 
         {available.length === 0 ? (
           <Text style={styles.emptyText}>
-            Você já selecionou todas as preferências disponíveis.
+            {tr("Você já selecionou todas as preferências disponíveis.")}
           </Text>
         ) : (
           <FlatList
@@ -69,7 +73,7 @@ export function AddPreferenceBottomSheet({
                 activeOpacity={0.7}
               >
                 <Text style={[styles.tagText, { color: item.color }]}>
-                  {item.label}
+                  {t(item.labelKey)}
                 </Text>
               </TouchableOpacity>
             )}

@@ -1,4 +1,5 @@
 import { Button, Input } from "@/src/core/ui";
+import { useI18n } from "@/src/core/i18n";
 import {
   BackArrowIcon,
   EmailIcon,
@@ -35,6 +36,7 @@ export function EditProfileView({
   error,
   onSave,
 }: EditProfileViewProps) {
+  const { tr } = useI18n();
   const [localName, setLocalName] = useState(name);
 
   React.useEffect(() => {
@@ -57,7 +59,7 @@ export function EditProfileView({
           >
             <BackArrowIcon width={24} height={24} color="#1F2925" />
           </TouchableOpacity>
-          <Text style={styles.title}>Edit Profile</Text>
+          <Text style={styles.title}>{tr("Edit Profile")}</Text>
           <View style={styles.headerSpacer} />
         </View>
 
@@ -86,7 +88,7 @@ export function EditProfileView({
                   <PencilIcon width={12} height={12} color="#6B7280" />
                 </TouchableOpacity>
               </View>
-              <Text style={styles.avatarHint}>Toque no lápis para editar a foto</Text>
+              <Text style={styles.avatarHint}>{tr("Toque no lápis para editar a foto")}</Text>
             </View>
 
             {error ? (
@@ -96,29 +98,29 @@ export function EditProfileView({
             ) : null}
 
             <Input
-              label="Name"
+              label={tr("Name")}
               value={localName}
               onChangeText={setLocalName}
-              placeholder="Your name"
+              placeholder={tr("Your name")}
               leftIcon={<ProfileIcon width={20} height={20} color="#6B7280" />}
               editable={!isLoading}
               autoCapitalize="words"
             />
 
             <Input
-              label="Email"
+              label={tr("Email")}
               value={email}
-              placeholder="Email"
+              placeholder={tr("Email")}
               editable={false}
               leftIcon={<EmailIcon width={20} height={20} color="#9CA3AF" />}
             />
 
             <Text style={styles.emailHint}>
-              Email cannot be changed. Contact support if needed.
+              {tr("Email cannot be changed. Contact support if needed.")}
             </Text>
 
             <Button
-              title={isSaving ? "Saving…" : "Save"}
+              title={isSaving ? tr("Saving…") : tr("Save")}
               onPress={handleSave}
               disabled={isLoading || isSaving}
               activeIndicator={isSaving}

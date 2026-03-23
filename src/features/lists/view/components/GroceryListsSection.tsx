@@ -1,3 +1,4 @@
+import { useI18n } from "@/src/core/i18n";
 import { GroceryListCard } from "@/src/shared/components";
 import React from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
@@ -22,15 +23,18 @@ export function GroceryListsSection({
   onViewAll,
   onListPress,
 }: GroceryListsSectionProps) {
+  const { t } = useI18n();
   const hasLists = lists.length > 0;
 
   return (
     <View style={styles.container}>
       <View style={styles.header}>
-        <Text style={styles.title}>Grocery Lists</Text>
+        <Text style={styles.title}>{t("lists.section.title")}</Text>
         {hasLists ? (
           <TouchableOpacity onPress={onViewAll} activeOpacity={0.7}>
-            <Text style={styles.viewAllButton}>View All</Text>
+            <Text style={styles.viewAllButton}>
+              {t("lists.section.viewAll")}
+            </Text>
           </TouchableOpacity>
         ) : null}
       </View>
@@ -49,7 +53,7 @@ export function GroceryListsSection({
             />
           ))
         ) : (
-          <Text style={styles.emptyText}>No grocery lists yet.</Text>
+          <Text style={styles.emptyText}>{t("lists.section.empty")}</Text>
         )}
       </View>
     </View>
@@ -68,14 +72,13 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   title: {
-    width: 116.06,
-    height: 28,
     fontFamily: "Liberation Sans",
     fontStyle: "normal",
     fontWeight: "700",
     fontSize: 18,
     lineHeight: 28,
     color: "#1F2925",
+    flexShrink: 1,
   },
   viewAllButton: {
     width: 41.81,

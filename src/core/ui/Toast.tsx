@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef } from "react";
 import { Animated, Platform, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useI18n } from "@/src/core/i18n";
 import { Typography } from "./Typography";
 
 export type ToastType = "success" | "error" | "info";
@@ -38,6 +39,7 @@ export function Toast({
   visible,
   onHide,
 }: ToastProps) {
+  const { tr } = useI18n();
   const insets = useSafeAreaInsets();
   const translateY = useRef(new Animated.Value(-120)).current;
   const opacity = useRef(new Animated.Value(0)).current;
@@ -113,7 +115,7 @@ export function Toast({
         </Typography>
       </View>
       <Typography style={[styles.message, { color: colors.text }]}>
-        {message}
+        {tr(message)}
       </Typography>
     </Animated.View>
   );

@@ -1,4 +1,5 @@
 import { ChefHatIcon } from "@/src/core/ui/icons";
+import { useI18n } from "@/src/core/i18n";
 import React, { useEffect } from "react";
 import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import Animated, {
@@ -23,6 +24,7 @@ export function GeneratePlanView({
   onRetry,
   onClose,
 }: GeneratePlanViewProps) {
+  const { tr } = useI18n();
   const scale = useSharedValue(1);
   const opacity = useSharedValue(0.9);
 
@@ -64,9 +66,9 @@ export function GeneratePlanView({
         <Animated.View style={[styles.iconWrapper, animatedIconStyle]}>
           <ChefHatIcon width={48} height={48} color="#5CCB72" />
         </Animated.View>
-        <Text style={styles.title}>Crafting your perfect week</Text>
+        <Text style={styles.title}>{tr("Crafting your perfect week")}</Text>
         <Text style={styles.subtitle}>
-          Our AI chef is turning your groceries into a delicious weekly plan.
+          {tr("Our AI chef is turning your groceries into a delicious weekly plan.")}
         </Text>
 
         {isLoading ? (
@@ -75,7 +77,7 @@ export function GeneratePlanView({
           <View style={styles.errorContainer}>
             <Text style={styles.errorText}>{error}</Text>
             <TouchableOpacity style={styles.retryButton} onPress={onRetry} activeOpacity={0.8}>
-              <Text style={styles.retryText}>Tentar novamente</Text>
+              <Text style={styles.retryText}>{tr("Tentar novamente")}</Text>
             </TouchableOpacity>
           </View>
         ) : null}

@@ -1,4 +1,5 @@
 import { TrashIcon } from "@/src/core/ui/icons";
+import { useI18n } from "@/src/core/i18n";
 import React from "react";
 import {
     StyleSheet,
@@ -25,6 +26,7 @@ function renderRightActions(
   _translation: SharedValue<number>,
   _swipeableMethods: SwipeableMethods,
   onDelete: () => void,
+  deleteLabel: string,
 ) {
   return (
     <View style={styles.deleteAction}>
@@ -34,7 +36,7 @@ function renderRightActions(
         activeOpacity={0.8}
       >
         <TrashIcon width={22} height={22} color="#FFFFFF" />
-        <Text style={styles.deleteLabel}>Remover</Text>
+        <Text style={styles.deleteLabel}>{deleteLabel}</Text>
       </TouchableOpacity>
     </View>
   );
@@ -46,13 +48,14 @@ export function SwipeableDeleteRow({
   containerStyle,
   childrenContainerStyle,
 }: SwipeableDeleteRowProps) {
+  const { tr } = useI18n();
   const rightActions = React.useCallback(
     (
       progress: SharedValue<number>,
       translation: SharedValue<number>,
       methods: SwipeableMethods,
-    ) => renderRightActions(progress, translation, methods, onDelete),
-    [onDelete],
+    ) => renderRightActions(progress, translation, methods, onDelete, tr("Remover")),
+    [onDelete, tr],
   );
 
   return (

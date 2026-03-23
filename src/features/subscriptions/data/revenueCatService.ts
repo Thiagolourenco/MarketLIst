@@ -23,10 +23,56 @@ import { supabase } from "@/core/lib/supabase";
  * Configurável via .env: EXPO_PUBLIC_REVENUECAT_ENTITLEMENT_ID
  */
 export const REVENUECAT_ENTITLEMENT_ID =
-  process.env.EXPO_PUBLIC_REVENUECAT_ENTITLEMENT_ID?.trim() || "pro";
+  process.env.EXPO_PUBLIC_REVENUECAT_ENTITLEMENT_ID?.trim() || "MarketList.Pro";
 
 /** ID do offering padrão no RevenueCat (ex.: "default"). */
 export const REVENUECAT_DEFAULT_OFFERING_ID = "default";
+
+function normalizeEntitlementId(value: string): string {
+  return value.toLowerCase().replace(/[^a-z0-9]/g, "");
+}
+
+function findActiveEntitlement(customerInfo: CustomerInfo | null) {
+  if (!customerInfo) return null;
+  const active = customerInfo.entitlements.active;
+
+  // 1) Exact match from configured identifier
+  if (active[REVENUECAT_ENTITLEMENT_ID]) {
+    return active[REVENUECAT_ENTITLEMENT_ID];
+  }
+
+  // 2) Case-insensitive fallback for identifier drift (e.g. "pro" vs "MarketList.Pro")
+  const normalizedTarget = REVENUECAT_ENTITLEMENT_ID.toLowerCase();
+  const matchedKey = Object.keys(active).find(
+    (key) => key.toLowerCase() === normalizedTarget,
+  );
+  if (matchedKey) return active[matchedKey];
+
+  // 3) Normalized match (ignores spaces, dots, dashes, case)
+  const normalizedConfiguredId = normalizeEntitlementId(REVENUECAT_ENTITLEMENT_ID);
+  const normalizedMatchKey = Object.keys(active).find(
+    (key) => normalizeEntitlementId(key) === normalizedConfiguredId,
+  );
+  if (normalizedMatchKey) return active[normalizedMatchKey];
+
+  // 4) Legacy aliases commonly used in this project
+  const aliases = ["pro", "marketlist.pro", "marketlist pro", "marketlistpro"];
+  const aliasKey = Object.keys(active).find((key) =>
+    aliases.some((alias) => normalizeEntitlementId(alias) === normalizeEntitlementId(key)),
+  );
+  if (aliasKey) return active[aliasKey];
+
+  if (__DEV__) {
+    console.log(
+      "[RevenueCat] Nenhum entitlement ativo compatível. configurado:",
+      REVENUECAT_ENTITLEMENT_ID,
+      "ativos:",
+      Object.keys(active),
+    );
+  }
+
+  return null;
+}
 
 function getRevenueCatApiKey(): string | null {
   const testKey = process.env.EXPO_PUBLIC_REVENUECAT_API_KEY_TEST?.trim();
@@ -136,9 +182,7 @@ export async function getOfferings(): Promise<PurchasesOffering | null> {
  * Verifica se o usuário tem o entitlement ativo (assinatura ou trial).
  */
 export function hasActiveEntitlement(customerInfo: CustomerInfo | null): boolean {
-  if (!customerInfo) return false;
-  const entitlement = customerInfo.entitlements.active[REVENUECAT_ENTITLEMENT_ID];
-  return !!entitlement;
+  return !!findActiveEntitlement(customerInfo);
 }
 
 /** Status para exibição na tela de gerenciar assinatura. */
@@ -160,7 +204,7 @@ export function getSubscriptionDisplayFromCustomerInfo(
   if (!customerInfo) {
     return { plan: null, expiresAt: null, isActive: false, status: "free" };
   }
-  const entitlement = customerInfo.entitlements.active[REVENUECAT_ENTITLEMENT_ID];
+  const entitlement = findActiveEntitlement(customerInfo);
   if (!entitlement) {
     return { plan: null, expiresAt: null, isActive: false, status: "free" };
   }
@@ -261,7 +305,7 @@ function mapCustomerInfoToSubscription(customerInfo: CustomerInfo | null): {
   if (!customerInfo) {
     return { subscription_status: "free", subscription_plan: null, subscription_expires_at: null };
   }
-  const entitlement = customerInfo.entitlements.active[REVENUECAT_ENTITLEMENT_ID];
+  const entitlement = findActiveEntitlement(customerInfo);
   if (!entitlement) {
     return { subscription_status: "free", subscription_plan: null, subscription_expires_at: null };
   }

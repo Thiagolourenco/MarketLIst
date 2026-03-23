@@ -1,5 +1,6 @@
 import React from 'react';
 import { Text, TextProps, StyleSheet } from 'react-native';
+import { useI18n } from '@/src/core/i18n';
 
 type TypographyVariant =
   | 'title'
@@ -21,9 +22,17 @@ export function Typography({
   children,
   ...props
 }: TypographyProps) {
+  const { tr } = useI18n();
+
+  const translateNode = (node: React.ReactNode): React.ReactNode => {
+    if (typeof node === "string") return tr(node);
+    if (Array.isArray(node)) return node.map((item) => translateNode(item));
+    return node;
+  };
+
   return (
     <Text style={[styles[variant], style]} {...props}>
-      {children}
+      {translateNode(children)}
     </Text>
   );
 }

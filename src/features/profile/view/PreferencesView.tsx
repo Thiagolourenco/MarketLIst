@@ -1,4 +1,6 @@
 import { AddPreferenceBottomSheet } from "./components/AddPreferenceBottomSheet";
+import { useI18n } from "@/src/core/i18n";
+import { getFoodPreferenceOptionById } from "@/src/features/profile/data/foodPreferencesCatalog";
 import type { FoodPreferenceItem } from "../view-model/usePreferencesVM";
 import { BackArrowIcon } from "@/src/core/ui/icons";
 import * as Haptics from "expo-haptics";
@@ -33,6 +35,7 @@ export function PreferencesView({
   onAdd,
   onRemove,
 }: PreferencesViewProps) {
+  const { tr, t } = useI18n();
   const [isBottomSheetVisible, setIsBottomSheetVisible] = useState(false);
 
   const handleAdd = async (item: FoodPreferenceItem) => {
@@ -58,7 +61,7 @@ export function PreferencesView({
           >
             <BackArrowIcon width={24} height={24} color="#1F2925" />
           </TouchableOpacity>
-          <Text style={styles.title}>Food Preferences</Text>
+          <Text style={styles.title}>{tr("Food Preferences")}</Text>
           <View style={styles.headerSpacer} />
         </View>
 
@@ -68,8 +71,7 @@ export function PreferencesView({
           showsVerticalScrollIndicator={false}
         >
           <Text style={styles.description}>
-            Suas preferências influenciam os pratos gerados pela IA ao criar
-            planos semanais.
+            {tr("Suas preferências influenciam os pratos gerados pela IA ao criar planos semanais.")}
           </Text>
 
           {error ? (
@@ -81,19 +83,24 @@ export function PreferencesView({
           {isLoading ? (
             <View style={styles.loadingBox}>
               <ActivityIndicator size="large" color="#34C759" />
-              <Text style={styles.loadingText}>Carregando preferências…</Text>
+              <Text style={styles.loadingText}>{tr("Carregando preferências…")}</Text>
             </View>
           ) : (
             <>
               <View style={styles.section}>
-                <Text style={styles.sectionTitle}>Suas preferências</Text>
+                <Text style={styles.sectionTitle}>{tr("Suas preferências")}</Text>
                 <Text style={styles.sectionSubtitle}>
-                  {preferences.length} / {maxPreferences} selecionadas
+                  {preferences.length} / {maxPreferences} {tr("selected")}
                 </Text>
               </View>
 
               <View style={styles.tagsContainer}>
-                {preferences.map((pref) => (
+                {preferences.map((pref) => {
+                  const catalogOption = getFoodPreferenceOptionById(pref.id);
+                  const translatedLabel = catalogOption
+                    ? t(catalogOption.labelKey)
+                    : pref.label;
+                  return (
                   <View
                     key={pref.id}
                     style={[styles.tag, { backgroundColor: pref.bgColor }]}
@@ -102,7 +109,7 @@ export function PreferencesView({
                       style={[styles.tagText, { color: pref.color }]}
                       numberOfLines={1}
                     >
-                      {pref.label}
+                      {translatedLabel}
                     </Text>
                     <TouchableOpacity
                       onPress={() => handleRemove(pref.id)}
@@ -115,7 +122,8 @@ export function PreferencesView({
                       </Text>
                     </TouchableOpacity>
                   </View>
-                ))}
+                  );
+                })}
 
                 {preferences.length < maxPreferences && (
                   <TouchableOpacity
@@ -124,15 +132,14 @@ export function PreferencesView({
                     activeOpacity={0.7}
                   >
                     <Text style={styles.addButtonText}>+</Text>
-                    <Text style={styles.addButtonLabel}>Adicionar</Text>
+                    <Text style={styles.addButtonLabel}>{tr("Adicionar")}</Text>
                   </TouchableOpacity>
                 )}
               </View>
 
               {preferences.length === 0 && !isLoading && (
                 <Text style={styles.emptyHint}>
-                  Toque em "Adicionar" para escolher preferências como
-                  Vegetariano, Low Carb, Budget Friendly e outras.
+                  {tr('Toque em "Adicionar" para escolher preferências como Vegetariano, Low Carb, Budget Friendly e outras.')}
                 </Text>
               )}
             </>

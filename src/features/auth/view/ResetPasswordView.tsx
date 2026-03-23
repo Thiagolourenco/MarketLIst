@@ -1,4 +1,5 @@
 import { useToast } from "@/core/context/ToastContext";
+import { useI18n } from "@/src/core/i18n";
 import { Button, Input, Typography } from "@/src/core/ui";
 import { EyeIcon, LockIcon } from "@/src/core/ui/icons";
 import { router } from "expo-router";
@@ -23,21 +24,22 @@ export function ResetPasswordView() {
   const [showConfirm, setShowConfirm] = useState(false);
   const { updatePassword, signOut, isLoading, error } = useAuthVM();
   const toast = useToast();
+  const { t } = useI18n();
 
   const matchError =
     password && confirmPassword && password !== confirmPassword
-      ? "As senhas não coincidem."
+      ? t("auth.resetPassword.passwordsDoNotMatch")
       : undefined;
 
   const handleSubmit = async () => {
     if (password !== confirmPassword) {
-      toast.error("As senhas não coincidem.");
+      toast.error(t("auth.resetPassword.passwordsDoNotMatch"));
       return;
     }
     const result = await updatePassword(password);
     if (result.success) {
       await signOut();
-      toast.success("Senha alterada! Faça login com a nova senha.");
+      toast.success(t("auth.resetPassword.success"));
       router.replace("/(auth)/sign-in");
     } else if (result.error) {
       toast.error(result.error);
@@ -60,16 +62,16 @@ export function ResetPasswordView() {
         >
           <View style={styles.content}>
             <Typography variant="title" style={styles.title}>
-              Nova senha
+              {t("auth.resetPassword.title")}
             </Typography>
             <Typography variant="description" style={styles.subtitle}>
-              Escolha uma nova senha (entre 6 e 8 caracteres).
+              {t("auth.resetPassword.subtitle")}
             </Typography>
 
             <View style={styles.inputsContainer}>
               <Input
-                label="Nova senha"
-                placeholder="Digite a nova senha"
+                label={t("auth.resetPassword.newPasswordLabel")}
+                placeholder={t("auth.resetPassword.newPasswordPlaceholder")}
                 value={password}
                 onChangeText={setPassword}
                 secureTextEntry={!showPassword}
@@ -81,8 +83,8 @@ export function ResetPasswordView() {
                 error={error ?? undefined}
               />
               <Input
-                label="Confirmar senha"
-                placeholder="Repita a nova senha"
+                label={t("auth.resetPassword.confirmPasswordLabel")}
+                placeholder={t("auth.resetPassword.confirmPasswordPlaceholder")}
                 value={confirmPassword}
                 onChangeText={setConfirmPassword}
                 secureTextEntry={!showConfirm}
@@ -96,7 +98,7 @@ export function ResetPasswordView() {
             </View>
 
             <Button
-              title="Redefinir senha"
+              title={t("auth.resetPassword.button")}
               onPress={handleSubmit}
               disabled={
                 isLoading ||
@@ -112,14 +114,14 @@ export function ResetPasswordView() {
 
             <View style={styles.signInContainer}>
               <Typography variant="caption" style={styles.signInText}>
-                Lembrou a senha?{" "}
+                {t("auth.resetPassword.rememberedPassword")}{" "}
               </Typography>
               <TouchableOpacity
                 onPress={() => router.replace("/(auth)/sign-in")}
                 activeOpacity={0.7}
               >
                 <Typography variant="caption" style={styles.signInLink}>
-                  Voltar ao login
+                  {t("auth.resetPassword.backToSignIn")}
                 </Typography>
               </TouchableOpacity>
             </View>
